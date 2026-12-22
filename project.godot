@@ -8,7 +8,7 @@ config_version=5
 
 config/name="Dart"
 config/description="A controller-first twin-stick arena game about darting through enemies"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 Controls="*res://scripts/autoload/controls.gd"
 Feel="*res://scripts/autoload/feel.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
+Save="*res://scripts/autoload/save.gd"
 
 [display]
 

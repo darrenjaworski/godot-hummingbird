@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/hud_icons.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/settings_toggles.gd" id="4"]
 
 [sub_resource type="WorldBoundaryShape2D" id="top"]
 normal = Vector2(0, 1)
@@ -130,11 +131,8 @@ text = "Resume"
 [node name="Restart" type="Button" parent="HUD/Menu/Panel/Items"]
 text = "Restart"
 
-[node name="Sound" type="CheckButton" parent="HUD/Menu/Panel/Items"]
-text = "Sound"
+[node name="Settings" type="VBoxContainer" parent="HUD/Menu/Panel/Items"]
+script = ExtResource("4")
 
-[node name="Rumble" type="CheckButton" parent="HUD/Menu/Panel/Items"]
-text = "Rumble"
-
-[node name="Shake" type="CheckButton" parent="HUD/Menu/Panel/Items"]
-text = "Screen shake"
+[node name="ToTitle" type="Button" parent="HUD/Menu/Panel/Items"]
+text = "Quit to title"

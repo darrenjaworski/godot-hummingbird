@@ -24,6 +24,10 @@ Use the reference image only for its art style: flat shapes, thick clean forms, 
 
 Use the reference image only for its art style: flat shapes, thick clean forms, limited tones. Do not include the bird. Top-down view from directly overhead of a round armored beetle. Single game sprite, facing right, centered. The front half, on the right side, is covered by a wide curved pale ice-blue armor plate. The back half, on the left side, is soft, unarmored and bright red-pink, clearly the weak spot. Strong contrast between the two halves. Tiny legs, nearly circular outline. Bold simple silhouette, flat colors, thick clean shapes, two or three tones, readable at 48 pixels. No text, no ground shadow, plain transparent background.
 
+## enemy_wasp.png (1:1)
+
+Use the reference image only for its art style: flat shapes, thick clean forms, limited tones. Do not include the bird. Top-down view from directly overhead of a slim, fast wasp. Single game sprite, facing right, centered. A long sharp dark crimson stinger lance points forward to the right from its head. Narrow oval body in bright red-pink with two or three bold dark crimson stripes, dark crimson head. Two pairs of short pale ice-blue wings swept back. No legs. Bold simple silhouette, flat colors, thick clean shapes, two or three tones, readable at 48 pixels. No text, no ground shadow, plain transparent background.
+
 ## arena.png (about 2432x1264, or 16:9 and cropped)
 
 Top-down view from directly overhead of a moonlit garden floor at night, used as a game background. Dark muted navy and deep green moss and flat paving stones, very low contrast, calm and nearly empty in the center. Slightly more detail near the edges: small closed flowers, leaves, soft patches of moonlight. Flat colors, simple shapes. No animals, no insects, no characters, no bright colors, no border, no frame, no text.

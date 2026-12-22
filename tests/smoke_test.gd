@@ -7,6 +7,9 @@ var _main: Node
 
 
 func _ready() -> void:
+	Save.path = "user://test_save.cfg"
+	DirAccess.remove_absolute(Save.path)
+	Save.load_file()
 	_main = load("res://scenes/main.tscn").instantiate()
 	add_child(_main)
 	_main.spawn_timer.stop()
@@ -86,6 +89,7 @@ func _ready() -> void:
 	player.health = 1
 	player.take_hit()
 	_check(_main.game_over and _main.restart_button.has_focus(), "death offers restart")
+	await _test_save_and_title()
 
 	# Let the last sound finish; quitting mid-sound logs a leak warning.
 	await get_tree().create_timer(0.6).timeout
@@ -224,10 +228,33 @@ func _test_sound(player: Player) -> void:
 	_check(player.chain == 2 and Sfx.active_voices() > 0, "kills chain and play a sound")
 	await get_tree().create_timer(player.chain_time + 0.3).timeout
 	_check(player.chain == 0 and Sfx.active_voices() == 0, "a chain runs out")
-	_main.sound_toggle.button_pressed = false
+	_main.settings.sound.button_pressed = false
 	Sfx.play(&"kill")
 	_check(Sfx.active_voices() == 0, "the sound toggle silences effects")
-	_main.sound_toggle.button_pressed = true
+	_main.settings.sound.button_pressed = true
+
+
+func _test_save_and_title() -> void:
+	_check(Save.best_score == _main.score and Save.best_score > 0, "death records the best run")
+	_check(not Save.record_run(0, 1), "a worse run is not a new best")
+	_main.game_over = false
+	_main.score = Save.best_score + 5
+	_main._record_unfinished_run()
+	_check(Save.best_score == _main.score, "leaving mid-run keeps a record score")
+	_main.settings.shake.button_pressed = false
+	var best := Save.best_score
+	Save.best_score = 0
+	Feel.shake_enabled = true
+	Save.load_file()
+	_check(Save.best_score == best and not Feel.shake_enabled, "the best run and settings survive a reload")
+	DirAccess.remove_absolute(Save.path)
+
+	get_tree().paused = false
+	var title: Control = load("res://scenes/title.tscn").instantiate()
+	add_child(title)
+	await _frames(2)
+	_check(title.play_button.has_focus() and title.best.visible, "the title focuses Play and shows the best run")
+	title.queue_free()
 
 
 func _check(ok: bool, what: String) -> void:

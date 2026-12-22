@@ -29,7 +29,7 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 
 1. **Feel (done).** One gray-box room, one enemy. Tune on a real controller until moving around is fun by itself.
 2. **A run (now, needs playtesting).** Built: waves, three enemy types, and seven upgrades. To do: balance from real play.
-3. **Presentation.** Art, sound, title screen, saved settings and high score, Steam Deck check.
+3. **Presentation (started).** Built: art, sound, title screen, saved settings and best run. To do: music and ambience, Steam Deck check.
 
 ## Decisions
 
@@ -42,10 +42,6 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 - **Platforms:** PC and Mac with a controller, and Steam Deck. No web version.
 
 The test for new ideas, upgrades included: does it make choosing a dart line more interesting?
-
-## Art still needed
-
-- The wasp is drawn in code. It could get a generated sprite to match the moth and beetle.
 
 ## Open questions
 

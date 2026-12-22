@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Dart is a controller-first 2D twin-stick arena game. Godot 4.8, GL Compatibility, GDScript only. Read `DESIGN.md` before changing gameplay; it is at milestone 2 (a run), so don't add art or presentation ahead of it.
+Dart is a controller-first 2D twin-stick arena game. Godot 4.8, GL Compatibility, GDScript only. Read `DESIGN.md` before changing gameplay; it is between milestone 2 (balance) and 3 (presentation).
 
 ## Commands
 
@@ -15,12 +15,15 @@ The smoke test drives the main scene with synthetic gamepad events. It can't jud
 - `scripts/autoload/controls.gd`: gameplay input, active device, button prompts
 - `scripts/autoload/feel.gd`: rumble, shake, hit-stop
 - `scripts/autoload/sfx.gd`: plays sounds by name; set in-game volumes here
+- `scripts/autoload/save.gd`: best run and settings in `user://save.cfg`. Tests must set `Save.path` first so they don't touch the real save
+- `scripts/title.gd`: title screen, the first scene
+- `scripts/settings_toggles.gd`: settings switches shared by the title and pause menu
 - `scripts/player.gd`: movement, dart, aim assist, health
 - `scripts/bird.gd`: the player's look only; the hitbox is on `player.gd`
 - `assets/raw/`: generated originals, ignored by Godot. Cropped game versions go in `assets/sprites/`
 - `scripts/hud_icons.gd`: health flowers and dart feathers, drawn in code
 - `scripts/enemy.gd`: moth and shielded beetle, and the base for other enemies (override `_move` and `_is_guarded`)
-- `scripts/wasp.gd`: the charging wasp, drawn in code
+- `scripts/wasp.gd`: the charging wasp
 - `scripts/upgrades.gd`: upgrade names and text; their effects are in `player.gd`
 - `scripts/main.gd`: waves, upgrade picker, score, HUD, menus
 

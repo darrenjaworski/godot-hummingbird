@@ -7,9 +7,8 @@ extends Enemy
 enum State { STALK, AIM, CHARGE, REST }
 
 const STINGER_ARC := 0.6
-const BODY := Color("ef476f")
-const STRIPE := Color("5c0f2e")
-const WING := Color(0.75, 0.88, 0.95, 0.55)
+const WARNING := Color("ef476f")
+const GLOW := Color("caf0ff")
 
 @export var charge_range := 170.0
 @export var charge_speed := 380.0
@@ -62,27 +61,12 @@ func _enter(next: State, seconds: float) -> void:
 
 func _draw() -> void:
 	super()
-	var alpha := 0.35 if is_spawning() else 1.0
 	if state == State.AIM:
 		var locked := _state_left <= lock_time
 		draw_line(facing * 14.0, facing * charge_speed * charge_time,
-				Color(BODY, 0.55 if locked else 0.25), 3.0 if locked else 1.5)
-	draw_set_transform(Vector2.ZERO, facing.angle())
-	var spread := 0.5 if state == State.CHARGE else 1.0
-	for side: float in [-1.0, 1.0]:
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(2.0, 2.0 * side), Vector2(-3.0, 12.0 * spread * side),
-			Vector2(-9.0, 11.0 * spread * side), Vector2(-5.0, 2.0 * side),
-		]), Color(WING, WING.a * alpha))
-	var body := PackedVector2Array()
-	for i in 16:
-		body.append(Vector2.from_angle(TAU * i / 16.0) * Vector2(10.0, 5.6))
-	draw_colored_polygon(body, Color(BODY, alpha))
-	for x: float in [-5.5, -1.5]:
-		var half := 5.0 * sqrt(1.0 - pow(x / 10.0, 2.0))
-		draw_line(Vector2(x, -half), Vector2(x, half), Color(STRIPE, alpha), 2.0)
-	draw_circle(Vector2(6.0, 0.0), 4.2, Color(STRIPE, alpha))
-	# The stinger points forward, and glows when it can deflect a dart.
-	draw_colored_polygon(PackedVector2Array([Vector2(9.0, -2.0), Vector2(17.0, 0.0), Vector2(9.0, 2.0)]),
-			Color(Color("caf0ff") if state == State.CHARGE else STRIPE, alpha))
-	draw_set_transform(Vector2.ZERO)
+				Color(WARNING, 0.55 if locked else 0.25), 3.0 if locked else 1.5)
+	elif state == State.CHARGE:
+		# Glows behind the stinger while it can deflect a dart.
+		var side := facing.orthogonal() * 3.5
+		draw_colored_polygon(
+				PackedVector2Array([facing * 8.0 + side, facing * 25.0, facing * 8.0 - side]), GLOW)

@@ -42,9 +42,8 @@ var _alive := 0
 @onready var menu_title: Label = $HUD/Menu/Panel/Items/Title
 @onready var resume_button: Button = $HUD/Menu/Panel/Items/Resume
 @onready var restart_button: Button = $HUD/Menu/Panel/Items/Restart
-@onready var rumble_toggle: CheckButton = $HUD/Menu/Panel/Items/Rumble
-@onready var sound_toggle: CheckButton = $HUD/Menu/Panel/Items/Sound
-@onready var shake_toggle: CheckButton = $HUD/Menu/Panel/Items/Shake
+@onready var title_button: Button = $HUD/Menu/Panel/Items/ToTitle
+@onready var settings: SettingsToggles = $HUD/Menu/Panel/Items/Settings
 
 
 func _ready() -> void:
@@ -57,12 +56,7 @@ func _ready() -> void:
 	clear_timer.timeout.connect(_open_picker)
 	resume_button.pressed.connect(_close_menu)
 	restart_button.pressed.connect(_restart)
-	sound_toggle.button_pressed = Sfx.enabled
-	rumble_toggle.button_pressed = Feel.rumble_enabled
-	shake_toggle.button_pressed = Feel.shake_enabled
-	sound_toggle.toggled.connect(func(on: bool) -> void: Sfx.enabled = on)
-	rumble_toggle.toggled.connect(func(on: bool) -> void: Feel.rumble_enabled = on)
-	shake_toggle.toggled.connect(func(on: bool) -> void: Feel.shake_enabled = on)
+	title_button.pressed.connect(_quit_to_title)
 	start_wave()
 
 
@@ -168,7 +162,9 @@ func _sync_overlays() -> void:
 
 func _on_player_died() -> void:
 	game_over = true
-	_open_menu("Wave %d, score %d" % [wave, score])
+	var is_best := Save.record_run(score, wave)
+	var note := "New best!" if is_best else "Best score: %d" % Save.best_score
+	_open_menu("Wave %d, score %d\n%s" % [wave, score, note])
 
 
 func _open_menu(title: String) -> void:
@@ -186,7 +182,20 @@ func _close_menu() -> void:
 	_sync_overlays()
 
 
+func _quit_to_title() -> void:
+	_record_unfinished_run()
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://scenes/title.tscn")
+
+
+## Leaving mid-run still counts towards the best run.
+func _record_unfinished_run() -> void:
+	if not game_over:
+		Save.record_run(score, wave)
+
+
 func _restart() -> void:
+	_record_unfinished_run()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
