@@ -14,6 +14,7 @@ The smoke test drives the main scene with synthetic gamepad events. It can't jud
 
 - `scripts/autoload/controls.gd`: gameplay input, active device, button prompts
 - `scripts/autoload/feel.gd`: rumble, shake, hit-stop
+- `scripts/autoload/sfx.gd`: plays sounds by name; set in-game volumes here
 - `scripts/player.gd`: movement, dart, aim assist, health
 - `scripts/bird.gd`: the player's look only; the hitbox is on `player.gd`
 - `assets/raw/`: generated originals, ignored by Godot. Cropped game versions go in `assets/sprites/`
@@ -49,7 +50,7 @@ Sprites face right and are seen from directly above.
 
 ## Generating sound
 
-Natural sounds (whooshes, impacts, ambience) come from the ElevenLabs MCP server. Sounds that need an exact pitch (pops, chimes) are synthesized in code. **ElevenLabs spends the user's credits, so say how many sounds and what they cost, and ask before generating.** This overrides the server's own advice that sound effects need no confirmation.
+Natural sounds (whooshes, impacts, ambience) come from the ElevenLabs MCP server. Sounds that need an exact pitch (pops, chimes) are synthesized in code: edit a recipe in `tools/synth_sounds.py`, then run `python3 tools/synth_sounds.py NAME`. All current sounds are made this way. **ElevenLabs spends the user's credits, so say how many sounds and what they cost, and ask before generating.** This overrides the server's own advice that sound effects need no confirmation.
 
 Setup, once per machine: `claude mcp add --scope user --transport http elevenlabs https://api.elevenlabs.io/v1/mcp`, then the user signs in through `/mcp`. There is no API key. Don't use the retired local `elevenlabs-mcp` package.
 

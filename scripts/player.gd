@@ -21,6 +21,9 @@ const MAX_RICOCHETS := 3
 @export var max_charges := 2
 @export var recharge_time := 0.9
 
+## Kills closer together than this count as one chain.
+@export var chain_time := 1.5
+
 @export_group("Upgrades")
 @export var ricochet_time := 0.04
 @export var slipstream_time := 1.2
@@ -43,6 +46,7 @@ var aim := Vector2.RIGHT
 var health := 0
 var charges := 0
 var upgrades := {}
+var chain := 0
 
 var _dart_direction := Vector2.ZERO
 var _dart_left := 0.0
@@ -50,6 +54,7 @@ var _dart_bounces := 0
 var _blocked_by: Array[Enemy] = []
 var _aim_hold_left := 0.0
 var _slipstream_left := 0.0
+var _chain_left := 0.0
 var _buffer_left := 0.0
 var _recharge_left := 0.0
 var _invulnerable_left := 0.0
@@ -66,6 +71,9 @@ func _physics_process(delta: float) -> void:
 	_update_aim(delta)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	_slipstream_left = maxf(_slipstream_left - delta, 0.0)
+	_chain_left = maxf(_chain_left - delta, 0.0)
+	if _chain_left <= 0.0:
+		chain = 0
 	_recharge(delta)
 
 	_buffer_left = maxf(_buffer_left - delta, 0.0)
@@ -103,6 +111,7 @@ func take_hit() -> void:
 		return
 	health -= 1
 	_invulnerable_left = hurt_invulnerability
+	Sfx.play(&"hurt")
 	Feel.rumble(0.6, 1.0, 0.25)
 	Feel.shake(8.0)
 	Feel.hit_stop(0.09)
@@ -141,6 +150,7 @@ func _start_dart() -> void:
 	_blocked_by.clear()
 	_buffer_left = 0.0
 	charges -= 1
+	Sfx.play(&"dart", 1.0, 0.08)
 	Feel.rumble(0.3, 0.0, 0.08)
 	stats_changed.emit()
 
@@ -155,6 +165,7 @@ func _move_dart(delta: float) -> void:
 		if _hit_enemies_between(from, global_position) or collision == null:
 			return
 		motion = collision.get_remainder().bounce(collision.get_normal())
+		Sfx.play(&"bounce", 1.0, 0.08)
 		_bounce(collision.get_normal())
 
 
@@ -198,6 +209,7 @@ func _hit_enemies_between(from: Vector2, to: Vector2) -> bool:
 				_on_kill()
 			Enemy.Hit.BLOCKED:
 				_blocked_by.append(enemy)
+				Sfx.play(&"shield", 1.0, 0.03)
 				global_position = closest
 				if _dart_direction.dot(enemy.facing) < 0.0:
 					_bounce(enemy.facing)
@@ -215,6 +227,9 @@ func _on_kill() -> void:
 	charges = maxi(charges, mini(charges + refund, limit))
 	if stacks(Upgrades.SLIPSTREAM) > 0:
 		_slipstream_left = slipstream_time
+	chain += 1
+	_chain_left = chain_time
+	Sfx.play(&"kill", Sfx.chain_pitch(chain))
 	Feel.rumble(0.4, 0.7, 0.12)
 	Feel.shake(4.0)
 	Feel.hit_stop(0.05)
@@ -228,6 +243,7 @@ func _recharge(delta: float) -> void:
 	_recharge_left -= delta
 	if _recharge_left <= 0.0:
 		charges += 1
+		Sfx.play(&"recharge")
 		_recharge_left = recharge_time
 		stats_changed.emit()
 

@@ -64,6 +64,7 @@ func _ready() -> void:
 	await _test_shield(player)
 	await _test_upgrades(player)
 	await _test_wave_loop(player)
+	await _test_sound(player)
 
 	var up := Vector2.UP
 	_check(Player.assisted_aim(Vector2.ZERO, up, [Vector2(50, 0)], 160.0, 0.25) == up,
@@ -82,6 +83,8 @@ func _ready() -> void:
 	player.take_hit()
 	_check(_main.game_over and _main.restart_button.has_focus(), "death offers restart")
 
+	# Let the last sound finish; quitting mid-sound logs a leak warning.
+	await get_tree().create_timer(0.6).timeout
 	print("ALL TESTS PASSED" if _failures == 0 else "%d FAILED" % _failures)
 	get_tree().quit(mini(_failures, 1))
 
@@ -144,6 +147,24 @@ func _test_wave_loop(player: Player) -> void:
 	_check(player.upgrades != before, "A picks an upgrade")
 	_check(_main.wave == 2 and not get_tree().paused, "the next wave starts")
 	_main.spawn_timer.stop()
+
+
+func _test_sound(player: Player) -> void:
+	_check(Sfx._streams.values().all(func(s: Variant) -> bool: return s is AudioStream),
+			"every sound file loads")
+	_check(Sfx.chain_pitch(1) == 1.0 and Sfx.chain_pitch(3) > Sfx.chain_pitch(2),
+			"kill pops rise with the chain")
+	_check(Sfx.chain_pitch(99) == Sfx.chain_pitch(Sfx.CHAIN_STEPS.size()), "chain pitch has a ceiling")
+	player.chain = 0
+	player._on_kill()
+	player._on_kill()
+	_check(player.chain == 2 and Sfx.active_voices() > 0, "kills chain and play a sound")
+	await get_tree().create_timer(player.chain_time + 0.3).timeout
+	_check(player.chain == 0 and Sfx.active_voices() == 0, "a chain runs out")
+	_main.sound_toggle.button_pressed = false
+	Sfx.play(&"kill")
+	_check(Sfx.active_voices() == 0, "the sound toggle silences effects")
+	_main.sound_toggle.button_pressed = true
 
 
 func _check(ok: bool, what: String) -> void:

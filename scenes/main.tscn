@@ -107,6 +107,9 @@ text = "Resume"
 [node name="Restart" type="Button" parent="HUD/Menu/Panel/Items"]
 text = "Restart"
 
+[node name="Sound" type="CheckButton" parent="HUD/Menu/Panel/Items"]
+text = "Sound"
+
 [node name="Rumble" type="CheckButton" parent="HUD/Menu/Panel/Items"]
 text = "Rumble"
 

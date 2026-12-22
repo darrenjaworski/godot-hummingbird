@@ -38,6 +38,7 @@ var _alive := 0
 @onready var resume_button: Button = $HUD/Menu/Panel/Items/Resume
 @onready var restart_button: Button = $HUD/Menu/Panel/Items/Restart
 @onready var rumble_toggle: CheckButton = $HUD/Menu/Panel/Items/Rumble
+@onready var sound_toggle: CheckButton = $HUD/Menu/Panel/Items/Sound
 @onready var shake_toggle: CheckButton = $HUD/Menu/Panel/Items/Shake
 
 
@@ -50,8 +51,10 @@ func _ready() -> void:
 	clear_timer.timeout.connect(_open_picker)
 	resume_button.pressed.connect(_close_menu)
 	restart_button.pressed.connect(_restart)
+	sound_toggle.button_pressed = Sfx.enabled
 	rumble_toggle.button_pressed = Feel.rumble_enabled
 	shake_toggle.button_pressed = Feel.shake_enabled
+	sound_toggle.toggled.connect(func(on: bool) -> void: Sfx.enabled = on)
 	rumble_toggle.toggled.connect(func(on: bool) -> void: Feel.rumble_enabled = on)
 	shake_toggle.toggled.connect(func(on: bool) -> void: Feel.shake_enabled = on)
 	start_wave()
@@ -104,6 +107,7 @@ func _on_enemy_killed() -> void:
 	_alive -= 1
 	_update_hud()
 	if _to_spawn == 0 and _alive == 0:
+		Sfx.play(&"wave_clear")
 		spawn_timer.stop()
 		clear_timer.start()
 
@@ -128,6 +132,7 @@ func _open_picker() -> void:
 
 
 func _pick_upgrade(id: StringName) -> void:
+	Sfx.play(&"upgrade")
 	player.add_upgrade(id)
 	picking = false
 	_sync_overlays()
