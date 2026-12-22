@@ -16,8 +16,12 @@ const VOLUMES := {
 ## Semitones above the first kill. A pentatonic scale, so any chain sounds in tune.
 const CHAIN_STEPS := [0, 2, 4, 7, 9, 12, 14, 16, 19]
 const VOICES := 12
+const MAX_LEVEL := 10
+## The volume setting at which VOLUMES applies unchanged.
+const DEFAULT_LEVEL := 8
 
-var enabled := true
+## The player's volume setting, from 0 (off) to MAX_LEVEL.
+var level := DEFAULT_LEVEL
 
 var _streams := {}
 var _voices: Array[AudioStreamPlayer] = []
@@ -36,18 +40,23 @@ func _ready() -> void:
 
 ## `vary` shifts the pitch randomly by up to that fraction, so repeats don't grate.
 func play(id: StringName, pitch := 1.0, vary := 0.0) -> void:
-	if not enabled:
+	if level == 0:
 		return
 	var voice := _voices[_next]
 	_next = (_next + 1) % VOICES
 	voice.stream = _streams[id]
-	voice.volume_db = VOLUMES[id]
+	voice.volume_db = VOLUMES[id] + level_db(level)
 	voice.pitch_scale = pitch * randf_range(1.0 - vary, 1.0 + vary)
 	voice.play()
 
 
 func active_voices() -> int:
 	return _voices.filter(func(v: AudioStreamPlayer) -> bool: return v.playing).size()
+
+
+## Volume change for a setting. Squared, so the steps sound evenly spaced.
+static func level_db(setting: int) -> float:
+	return linear_to_db(pow(float(setting) / DEFAULT_LEVEL, 2.0))
 
 
 ## Pitch for the nth kill in a chain, counting from 1.

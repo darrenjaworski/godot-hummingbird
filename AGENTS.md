@@ -15,9 +15,10 @@ The smoke test drives the main scene with synthetic gamepad events. It can't jud
 - `scripts/autoload/controls.gd`: gameplay input, active device, button prompts
 - `scripts/autoload/feel.gd`: rumble, shake, hit-stop
 - `scripts/autoload/sfx.gd`: plays sounds by name; set in-game volumes here
+- `scripts/autoload/music.gd`: two synced music layers; percussion follows kill chains. See `assets/SOUNDS.md`
 - `scripts/autoload/save.gd`: best run and settings in `user://save.cfg`. Tests must set `Save.path` first so they don't touch the real save
 - `scripts/title.gd`: title screen, the first scene
-- `scripts/settings_toggles.gd`: settings switches shared by the title and pause menu
+- `scripts/settings_toggles.gd`: volume sliders and switches shared by the title and pause menu
 - `scripts/player.gd`: movement, dart, aim assist, health
 - `scripts/bird.gd`: the player's look only; the hitbox is on `player.gd`
 - `assets/raw/`: generated originals, ignored by Godot. Cropped game versions go in `assets/sprites/`

@@ -16,6 +16,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 Controls="*res://scripts/autoload/controls.gd"
 Feel="*res://scripts/autoload/feel.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
+Music="*res://scripts/autoload/music.gd"
 Save="*res://scripts/autoload/save.gd"
 
 [display]

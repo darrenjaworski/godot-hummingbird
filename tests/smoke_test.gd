@@ -91,6 +91,7 @@ func _ready() -> void:
 	_check(_main.game_over and _main.restart_button.has_focus(), "death offers restart")
 	await _test_save_and_title()
 
+	Music.stop()
 	# Let the last sound finish; quitting mid-sound logs a leak warning.
 	await get_tree().create_timer(0.6).timeout
 	print("ALL TESTS PASSED" if _failures == 0 else "%d FAILED" % _failures)
@@ -225,13 +226,28 @@ func _test_sound(player: Player) -> void:
 	player.chain = 0
 	player._on_kill()
 	player._on_kill()
+	await _frames(20)
+	_check(Music.is_playing() and Music.intensity > 0.0, "a chain brings in the percussion")
 	_check(player.chain == 2 and Sfx.active_voices() > 0, "kills chain and play a sound")
 	await get_tree().create_timer(player.chain_time + 0.3).timeout
 	_check(player.chain == 0 and Sfx.active_voices() == 0, "a chain runs out")
-	_main.settings.sound.button_pressed = false
+	_check(is_zero_approx(Sfx.level_db(Sfx.DEFAULT_LEVEL)) and Sfx.level_db(1) < Sfx.level_db(2)
+			and Sfx.level_db(9) < Sfx.level_db(10), "each volume step is louder")
+	await get_tree().create_timer(0.4).timeout
+	_main.settings.sound.value = 0
 	Sfx.play(&"kill")
-	_check(Sfx.active_voices() == 0, "the sound toggle silences effects")
-	_main.settings.sound.button_pressed = true
+	_check(Sfx.active_voices() == 0, "sound level 0 is silent")
+	_main.settings.sound.value = 3
+	_check(Sfx.level == 3 and Sfx.active_voices() == 1, "changing the sound level plays a sample")
+	_main.settings.music.value = 0
+	_check(not Music.is_playing(), "music level 0 stops the music")
+	_main.settings.music.value = 6
+	_check(Music.is_playing(), "and raising it starts it again")
+	_main._open_menu("Paused")
+	_main.settings.music.grab_focus()
+	await _button(JOY_BUTTON_DPAD_RIGHT)
+	_check(Music.level == 7, "the D-pad moves a slider")
+	_main._close_menu()
 
 
 func _test_save_and_title() -> void:
@@ -245,8 +261,9 @@ func _test_save_and_title() -> void:
 	var best := Save.best_score
 	Save.best_score = 0
 	Feel.shake_enabled = true
+	Sfx.level = 9
 	Save.load_file()
-	_check(Save.best_score == best and not Feel.shake_enabled, "the best run and settings survive a reload")
+	_check(Save.best_score == best and not Feel.shake_enabled and Sfx.level == 3, "the best run and settings survive a reload")
 	DirAccess.remove_absolute(Save.path)
 
 	get_tree().paused = false

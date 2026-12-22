@@ -276,6 +276,8 @@ func _on_kill() -> void:
 	chain += 1
 	_chain_left = chain_time
 	Sfx.play(&"kill", Sfx.chain_pitch(chain))
+	if chain >= 2:
+		Music.excite()
 	Feel.rumble(0.4, 0.7, 0.12)
 	Feel.shake(4.0)
 	Feel.hit_stop(0.05)
