@@ -7,6 +7,7 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 ## Rules
 
 - Two charges, each recharging in 0.9 s. A kill refunds one.
+- Darts bounce off walls. A bounce doesn't extend the dart.
 - Three health. A hit gives one second of invulnerability.
 - Enemies fade in harmlessly before they become dangerous.
 - Tuning values are exported on the player, enemy and main scenes. Change them in the inspector.
@@ -15,7 +16,8 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 
 - Every screen works without a mouse.
 - Dart presses are buffered for 0.1 s.
-- Aim holds its last direction when the right stick is released.
+- With the right stick released, aim holds briefly, then follows movement.
+- Text must be readable on a Steam Deck screen.
 - Aim assist bends a dart towards an enemy already near the aim line. Sticks only.
 - Rumble and screen shake can be turned off.
 - Losing the controller pauses the game.
@@ -23,11 +25,21 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 ## Milestones
 
 1. **Feel (now).** One gray-box room, one enemy. Tune on a real controller until moving around is fun by itself.
-2. **Pressure.** Waves, two more enemy types that ask for different dart angles, a chain bonus.
-3. **Presentation.** Art, sound, title screen, saved settings and high score.
+2. **A run.** Waves, two more enemy types that ask for different dart angles, and a choice of one from three upgrades between waves. Start with about six upgrades.
+3. **Presentation.** Art, sound, title screen, saved settings and high score, Steam Deck check.
+
+## Decisions
+
+- **No gun.** The dart is the only attack. A gun would let players avoid choosing a dart line.
+- **Darts bounce off walls.** Banking a shot is a way to line up a chain.
+- **Single player only.** No co-op.
+- **Runs are roguelite.** Clear a wave, pick an upgrade, go again until you die.
+- **Platforms:** PC and Mac with a controller, and Steam Deck. No web version.
+
+The test for new ideas, upgrades included: does it make choosing a dart line more interesting?
 
 ## Open questions
 
-- Should there also be a gun on the right stick? Starting without one keeps the dart central.
-- Should darting into a wall stop, slide or bounce? It slides now.
-- Local co-op: `Controls` would need to read each device separately.
+- With the right stick centered, should aim follow movement or hold? It follows now, after a 0.25 s hold. Compare using `aim_follows_move` on the player scene.
+- What is the theme, and why do kills refund darts?
+- Do upgrades last for one run only, or does anything carry over between runs?

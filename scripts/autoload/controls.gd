@@ -35,12 +35,12 @@ func get_move() -> Vector2:
 	return Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
 
-## Returns the new aim direction. Holds `current` while the right stick is centered.
-func get_aim(current: Vector2, to_mouse: Vector2) -> Vector2:
+## Returns the aim direction, or zero while the right stick is centered.
+func get_aim(to_mouse: Vector2) -> Vector2:
 	var raw := to_mouse
 	if using_joypad:
 		raw = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
-	return current if raw.is_zero_approx() else raw.normalized()
+	return raw.normalized()
 
 
 func dart_pressed() -> bool:

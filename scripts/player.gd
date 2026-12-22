@@ -7,6 +7,7 @@ signal stats_changed
 signal died
 
 const RADIUS := 8.0
+const MAX_BOUNCES := 4
 
 @export_group("Move")
 @export var speed := 150.0
@@ -19,7 +20,12 @@ const RADIUS := 8.0
 @export var max_charges := 2
 @export var recharge_time := 0.9
 
-@export_group("Aim assist")
+@export_group("Aim")
+## With the right stick centered, aim where the left stick is moving.
+## Off: hold the last aimed direction instead.
+@export var aim_follows_move := true
+## How long a released right stick keeps its aim before following movement.
+@export var aim_hold_time := 0.25
 @export var assist_range := 160.0
 @export_range(0.0, 45.0) var assist_degrees := 14.0
 
@@ -33,6 +39,7 @@ var charges := 0
 
 var _dart_direction := Vector2.ZERO
 var _dart_left := 0.0
+var _aim_hold_left := 0.0
 var _buffer_left := 0.0
 var _recharge_left := 0.0
 var _invulnerable_left := 0.0
@@ -44,7 +51,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	aim = Controls.get_aim(aim, get_global_mouse_position() - global_position)
+	_update_aim(delta)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	_recharge(delta)
 
@@ -54,11 +61,8 @@ func _physics_process(delta: float) -> void:
 	if _buffer_left > 0.0 and charges > 0 and not is_darting():
 		_start_dart()
 
-	var from := global_position
 	if is_darting():
-		velocity = _dart_direction * dart_speed
-		move_and_slide()
-		_hit_enemies_between(from, global_position)
+		_move_dart(delta)
 		_dart_left = maxf(_dart_left - delta, 0.0)
 		if not is_darting():
 			velocity = _dart_direction * speed
@@ -115,6 +119,34 @@ func _start_dart() -> void:
 	charges -= 1
 	Feel.rumble(0.3, 0.0, 0.08)
 	stats_changed.emit()
+
+
+## Moves one tick of the dart, reflecting off walls. Each leg is checked for
+## hits separately so a bounce can't skip past an enemy.
+func _move_dart(delta: float) -> void:
+	var motion := _dart_direction * dart_speed * delta
+	for leg in MAX_BOUNCES + 1:
+		var from := global_position
+		var collision := move_and_collide(motion)
+		_hit_enemies_between(from, global_position)
+		if collision == null:
+			return
+		_dart_direction = _dart_direction.bounce(collision.get_normal())
+		motion = collision.get_remainder().bounce(collision.get_normal())
+		Feel.rumble(0.3, 0.2, 0.06)
+		Feel.shake(2.0)
+
+
+func _update_aim(delta: float) -> void:
+	_aim_hold_left = maxf(_aim_hold_left - delta, 0.0)
+	var stick := Controls.get_aim(get_global_mouse_position() - global_position)
+	if not stick.is_zero_approx():
+		aim = stick
+		_aim_hold_left = aim_hold_time
+	elif aim_follows_move and Controls.using_joypad and _aim_hold_left <= 0.0:
+		var move := Controls.get_move()
+		if not move.is_zero_approx():
+			aim = move.normalized()
 
 
 func _hit_enemies_between(from: Vector2, to: Vector2) -> void:

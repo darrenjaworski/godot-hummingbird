@@ -44,6 +44,23 @@ func _ready() -> void:
 	_check(is_equal_approx(Engine.time_scale, 1.0), "hit-stop ends")
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 
+	await get_tree().create_timer(1.1).timeout
+	player.position = Vector2(600, 180)
+	_axis(JOY_AXIS_LEFT_X, 1.0)
+	await get_tree().create_timer(0.1).timeout
+	_check(player.aim.is_equal_approx(Vector2.RIGHT), "aim follows movement without the right stick")
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await get_tree().create_timer(0.3).timeout
+	_check(player.position.x < 580.0, "dart bounces off a wall")
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+
+	player.aim_follows_move = false
+	_axis(JOY_AXIS_LEFT_X, -1.0)
+	await get_tree().create_timer(0.1).timeout
+	_check(player.aim.is_equal_approx(Vector2.RIGHT), "aim holds when following is off")
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+
 	var up := Vector2.UP
 	_check(Player.assisted_aim(Vector2.ZERO, up, [Vector2(50, 0)], 160.0, 0.25) == up,
 			"aim assist ignores targets outside the cone")
