@@ -28,6 +28,8 @@ func _ready() -> void:
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	await _frames(2)
 	_check(player.charges == 1, "trigger spends one dart")
+	_check(not _main.hint.visible, "the hint hides after the first dart")
+	_check(player.recharge_progress() < 0.5, "a spent dart starts recharging from empty")
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	await get_tree().create_timer(1.1).timeout
 	_check(player.charges == 2, "darts recharge over time")

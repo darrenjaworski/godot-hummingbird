@@ -31,7 +31,9 @@ var _alive := 0
 @onready var picker: Control = $HUD/Picker
 @onready var picker_title: Label = $HUD/Picker/Items/Title
 @onready var choices: HBoxContainer = $HUD/Picker/Items/Choices
-@onready var stats: Label = $HUD/Stats
+@onready var icons: Control = $HUD/Icons
+@onready var wave_label: Label = $HUD/Wave
+@onready var score_label: Label = $HUD/Score
 @onready var hint: Label = $HUD/Hint
 @onready var menu: Control = $HUD/Menu
 @onready var menu_title: Label = $HUD/Menu/Panel/Items/Title
@@ -43,6 +45,7 @@ var _alive := 0
 
 
 func _ready() -> void:
+	icons.player = player
 	player.stats_changed.connect(_update_hud)
 	player.died.connect(_on_player_died)
 	Controls.device_changed.connect(_update_hud)
@@ -175,11 +178,14 @@ func _restart() -> void:
 
 
 func _update_hud() -> void:
-	stats.text = "Health %d   Darts %d   Wave %d   Score %d" % [
-			player.health, player.charges, wave, score]
+	wave_label.text = "Wave %d" % wave
+	score_label.text = str(score)
+	# The hint has done its job after the first dart.
+	if player.is_darting():
+		hint.hide()
 	hint.text = "%s to dart" % Controls.dart_prompt()
 
 
 func _draw() -> void:
 	draw_texture_rect(GARDEN, ARENA, false)
-	draw_rect(ARENA, Color("4a4e69"), false, 2.0)
+	draw_rect(ARENA, Color("2f5d50"), false, 2.0)

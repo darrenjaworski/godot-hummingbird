@@ -98,6 +98,11 @@ func is_darting() -> bool:
 	return _dart_left > 0.0
 
 
+## How full the next dart is, from 0 to 1.
+func recharge_progress() -> float:
+	return clampf(1.0 - _recharge_left / recharge_time, 0.0, 1.0)
+
+
 func add_upgrade(id: StringName) -> void:
 	upgrades[id] = stacks(id) + 1
 
