@@ -11,4 +11,4 @@ Run it with `godot --path .`, or open the folder in the Godot editor and press F
 | Dart   | RT / R2 or RB / R1 | Left click or Shift |
 | Pause  | Start / Options    | Esc                 |
 
-See [DESIGN.md](DESIGN.md) for the design and what comes next.
+See [DESIGN.md](DESIGN.md) for the design and [ROADMAP.md](ROADMAP.md) for what comes next.

@@ -25,12 +25,6 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 - Rumble and screen shake can be turned off.
 - Losing the controller pauses the game.
 
-## Milestones
-
-1. **Feel (done).** One gray-box room, one enemy. Tune on a real controller until moving around is fun by itself.
-2. **A run (now, needs playtesting).** Built: waves, three enemy types, and seven upgrades. To do: balance from real play.
-3. **Presentation (started).** Built: art, sound, title screen, saved settings and best run. Music is in, with percussion that follows kill chains. To do: garden ambience, Steam Deck check.
-
 ## Decisions
 
 - **Theme: a hummingbird in a moonlit garden.** Enemies are insects. Hummingbirds eat them, which is why kills refund darts. Prompts are in `assets/PROMPTS.md`.
@@ -43,7 +37,4 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 
 The test for new ideas, upgrades included: does it make choosing a dart line more interesting?
 
-## Open questions
-
-- Is Nectar enough healing, or should clearing a wave restore health too?
-- Do upgrades last for one run only, or does anything carry over between runs?
+What comes next, and what is still undecided, is in [ROADMAP.md](ROADMAP.md).

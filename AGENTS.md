@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Hummingbird is a controller-first 2D twin-stick arena game. Godot 4.8, GL Compatibility, GDScript only. Read `DESIGN.md` before changing gameplay; it is between milestone 2 (balance) and 3 (presentation).
+Hummingbird is a controller-first 2D twin-stick arena game. Godot 4.8, GL Compatibility, GDScript only. Read `DESIGN.md` before changing gameplay, and `ROADMAP.md` for what is next. Tick items off in `ROADMAP.md` as they land, and record settled decisions in `DESIGN.md`.
 
 ## Commands
 
