@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/bird.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/hummingbird.png" id="3"]
 
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 8.0
@@ -12,3 +14,12 @@ script = ExtResource("1")
 
 [node name="Shape" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
+
+[node name="Bird" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Body" type="Sprite2D" parent="Bird"]
+texture_filter = 4
+position = Vector2(4, 0)
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("3")

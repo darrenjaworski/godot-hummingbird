@@ -8,6 +8,7 @@ signal died
 
 const RADIUS := 8.0
 const MAX_BOUNCES := 4
+const MAX_RICOCHETS := 3
 
 @export_group("Move")
 @export var speed := 150.0
@@ -19,6 +20,11 @@ const MAX_BOUNCES := 4
 @export var dart_buffer := 0.1
 @export var max_charges := 2
 @export var recharge_time := 0.9
+
+@export_group("Upgrades")
+@export var ricochet_time := 0.04
+@export var slipstream_time := 1.2
+@export var slipstream_boost := 0.3
 
 @export_group("Aim")
 ## With the right stick centered, aim where the left stick is moving.
@@ -36,13 +42,19 @@ const MAX_BOUNCES := 4
 var aim := Vector2.RIGHT
 var health := 0
 var charges := 0
+var upgrades := {}
 
 var _dart_direction := Vector2.ZERO
 var _dart_left := 0.0
+var _dart_bounces := 0
+var _blocked_by: Array[Enemy] = []
 var _aim_hold_left := 0.0
+var _slipstream_left := 0.0
 var _buffer_left := 0.0
 var _recharge_left := 0.0
 var _invulnerable_left := 0.0
+
+@onready var bird: Bird = $Bird
 
 
 func _ready() -> void:
@@ -53,6 +65,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_update_aim(delta)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+	_slipstream_left = maxf(_slipstream_left - delta, 0.0)
 	_recharge(delta)
 
 	_buffer_left = maxf(_buffer_left - delta, 0.0)
@@ -67,13 +80,22 @@ func _physics_process(delta: float) -> void:
 		if not is_darting():
 			velocity = _dart_direction * speed
 	else:
-		velocity = velocity.move_toward(Controls.get_move() * speed, acceleration * delta)
+		velocity = velocity.move_toward(Controls.get_move() * _move_speed(), acceleration * delta)
 		move_and_slide()
+	_update_bird()
 	queue_redraw()
 
 
 func is_darting() -> bool:
 	return _dart_left > 0.0
+
+
+func add_upgrade(id: StringName) -> void:
+	upgrades[id] = stacks(id) + 1
+
+
+func stacks(id: StringName) -> int:
+	return upgrades.get(id, 0)
 
 
 func take_hit() -> void:
@@ -115,6 +137,8 @@ func _start_dart() -> void:
 	_dart_direction = assisted_aim(
 			global_position, aim, targets, assist_range, deg_to_rad(assist_degrees))
 	_dart_left = dart_time
+	_dart_bounces = 0
+	_blocked_by.clear()
 	_buffer_left = 0.0
 	charges -= 1
 	Feel.rumble(0.3, 0.0, 0.08)
@@ -128,13 +152,25 @@ func _move_dart(delta: float) -> void:
 	for leg in MAX_BOUNCES + 1:
 		var from := global_position
 		var collision := move_and_collide(motion)
-		_hit_enemies_between(from, global_position)
-		if collision == null:
+		if _hit_enemies_between(from, global_position) or collision == null:
 			return
-		_dart_direction = _dart_direction.bounce(collision.get_normal())
 		motion = collision.get_remainder().bounce(collision.get_normal())
-		Feel.rumble(0.3, 0.2, 0.06)
-		Feel.shake(2.0)
+		_bounce(collision.get_normal())
+
+
+func _bounce(normal: Vector2) -> void:
+	_dart_direction = _dart_direction.bounce(normal)
+	_dart_bounces += 1
+	if _dart_bounces <= MAX_RICOCHETS:
+		_dart_left += ricochet_time * stacks(Upgrades.RICOCHET)
+	Feel.rumble(0.3, 0.2, 0.06)
+	Feel.shake(2.0)
+
+
+func _move_speed() -> float:
+	if _slipstream_left <= 0.0:
+		return speed
+	return speed * (1.0 + slipstream_boost * stacks(Upgrades.SLIPSTREAM))
 
 
 func _update_aim(delta: float) -> void:
@@ -149,17 +185,40 @@ func _update_aim(delta: float) -> void:
 			aim = move.normalized()
 
 
-func _hit_enemies_between(from: Vector2, to: Vector2) -> void:
+## Returns true if a shield deflected the dart.
+func _hit_enemies_between(from: Vector2, to: Vector2) -> bool:
 	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
 		var closest := Geometry2D.get_closest_point_to_segment(enemy.global_position, from, to)
 		if closest.distance_to(enemy.global_position) > RADIUS + Enemy.RADIUS:
 			continue
-		if enemy.kill():
-			charges = mini(charges + 1, max_charges)
-			Feel.rumble(0.4, 0.7, 0.12)
-			Feel.shake(4.0)
-			Feel.hit_stop(0.05)
-			stats_changed.emit()
+		if enemy in _blocked_by:
+			continue
+		match enemy.take_dart(from):
+			Enemy.Hit.KILLED:
+				_on_kill()
+			Enemy.Hit.BLOCKED:
+				_blocked_by.append(enemy)
+				global_position = closest
+				if _dart_direction.dot(enemy.facing) < 0.0:
+					_bounce(enemy.facing)
+				return true
+	return false
+
+
+func _on_kill() -> void:
+	var refund := 1
+	var limit := max_charges
+	if _dart_bounces > 0:
+		refund += stacks(Upgrades.BANK_SHOT)
+		limit += stacks(Upgrades.BANK_SHOT)
+	# maxi keeps darts already banked past the normal limit.
+	charges = maxi(charges, mini(charges + refund, limit))
+	if stacks(Upgrades.SLIPSTREAM) > 0:
+		_slipstream_left = slipstream_time
+	Feel.rumble(0.4, 0.7, 0.12)
+	Feel.shake(4.0)
+	Feel.hit_stop(0.05)
+	stats_changed.emit()
 
 
 func _recharge(delta: float) -> void:
@@ -173,14 +232,14 @@ func _recharge(delta: float) -> void:
 		stats_changed.emit()
 
 
+func _update_bird() -> void:
+	bird.darting = is_darting()
+	bird.rotation = (_dart_direction if is_darting() else aim).angle()
+	bird.modulate.a = 0.4 if _invulnerable_left > 0.0 and not is_darting() else 1.0
+
+
 func _draw() -> void:
-	var color := Color("f2e9dc")
 	if is_darting():
-		color = Color("ffd166")
-		draw_line(Vector2.ZERO, -_dart_direction * 36.0, Color(color, 0.4), RADIUS)
-	elif _invulnerable_left > 0.0:
-		color.a = 0.4
-	var side := aim.orthogonal() * RADIUS
-	draw_colored_polygon(
-			PackedVector2Array([aim * RADIUS * 1.6, side - aim * RADIUS, -side - aim * RADIUS]), color)
-	draw_line(aim * 18.0, aim * 34.0, Color(color, 0.35), 1.5)
+		draw_line(Vector2.ZERO, -_dart_direction * 44.0, Color("ffd166", 0.45), RADIUS)
+	else:
+		draw_line(aim * 29.0, aim * 45.0, Color("f2e9dc", 0.35), 1.5)

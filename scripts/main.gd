@@ -1,19 +1,35 @@
 extends Node2D
-## Runs one arena: spawning, score, HUD, pause and game over.
+## Runs one roguelite run: waves, upgrade picks, score, HUD, pause and game over.
 ## Main keeps processing while paused; everything under World stops.
 
 const ARENA := Rect2(16, 28, 608, 316)
 const ENEMY := preload("res://scenes/enemy.tscn")
+const SHIELDED_ENEMY := preload("res://scenes/shielded_enemy.tscn")
 
+@export var first_wave_size := 5
+@export var wave_growth := 2
 @export var max_enemies := 5
+@export var first_shielded_wave := 2
+@export_range(0.0, 1.0) var shielded_chance := 0.3
+@export var speed_growth := 0.04
 @export var min_spawn_distance := 140.0
 
 var score := 0
 var game_over := false
+var wave := 0
+var picking := false
+
+var _to_spawn := 0
+var _alive := 0
 
 @onready var player: Player = $World/Player
 @onready var enemies: Node2D = $World/Enemies
 @onready var camera: Camera2D = $Camera
+@onready var spawn_timer: Timer = $World/SpawnTimer
+@onready var clear_timer: Timer = $World/ClearTimer
+@onready var picker: Control = $HUD/Picker
+@onready var picker_title: Label = $HUD/Picker/Items/Title
+@onready var choices: HBoxContainer = $HUD/Picker/Items/Choices
 @onready var stats: Label = $HUD/Stats
 @onready var hint: Label = $HUD/Hint
 @onready var menu: Control = $HUD/Menu
@@ -29,14 +45,15 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	Controls.device_changed.connect(_update_hud)
 	Controls.joypad_lost.connect(_open_menu.bind("Controller disconnected"))
-	$World/SpawnTimer.timeout.connect(spawn_enemy)
+	spawn_timer.timeout.connect(spawn_enemy)
+	clear_timer.timeout.connect(_open_picker)
 	resume_button.pressed.connect(_close_menu)
 	restart_button.pressed.connect(_restart)
 	rumble_toggle.button_pressed = Feel.rumble_enabled
 	shake_toggle.button_pressed = Feel.shake_enabled
 	rumble_toggle.toggled.connect(func(on: bool) -> void: Feel.rumble_enabled = on)
 	shake_toggle.toggled.connect(func(on: bool) -> void: Feel.shake_enabled = on)
-	_update_hud()
+	start_wave()
 
 
 func _process(_delta: float) -> void:
@@ -48,10 +65,22 @@ func _process(_delta: float) -> void:
 			_open_menu("Paused")
 
 
+func start_wave() -> void:
+	wave += 1
+	_to_spawn = first_wave_size + wave_growth * (wave - 1)
+	spawn_timer.start()
+	_update_hud()
+
+
 func spawn_enemy() -> void:
-	if enemies.get_child_count() >= max_enemies:
+	# Later waves also allow more enemies at once.
+	if _to_spawn <= 0 or _alive >= max_enemies + wave - 1:
 		return
-	var enemy: Enemy = ENEMY.instantiate()
+	_to_spawn -= 1
+	_alive += 1
+	var shielded := wave >= first_shielded_wave and randf() < shielded_chance
+	var enemy: Enemy = (SHIELDED_ENEMY if shielded else ENEMY).instantiate()
+	enemy.speed *= 1.0 + speed_growth * (wave - 1)
 	enemy.target = player
 	enemy.position = _spawn_point()
 	enemy.killed.connect(_on_enemy_killed)
@@ -71,28 +100,67 @@ func _spawn_point() -> Vector2:
 
 func _on_enemy_killed() -> void:
 	score += 1
+	_alive -= 1
 	_update_hud()
+	if _to_spawn == 0 and _alive == 0:
+		spawn_timer.stop()
+		clear_timer.start()
+
+
+func _open_picker() -> void:
+	picking = true
+	picker_title.text = "Wave %d cleared: pick an upgrade" % wave
+	for old in choices.get_children():
+		choices.remove_child(old)
+		old.queue_free()
+	for id: StringName in Upgrades.pick(3):
+		var info: Array = Upgrades.ALL[id]
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(170, 110)
+		button.text = "%s\n\n%s" % info
+		if player.stacks(id) > 0:
+			button.text += "\n(have %d)" % player.stacks(id)
+		button.add_theme_font_size_override("font_size", 13)
+		button.pressed.connect(_pick_upgrade.bind(id))
+		choices.add_child(button)
+	_sync_overlays()
+
+
+func _pick_upgrade(id: StringName) -> void:
+	player.add_upgrade(id)
+	picking = false
+	_sync_overlays()
+	start_wave()
+
+
+## Shows the right overlay, pauses to match, and keeps focus on a visible button.
+func _sync_overlays() -> void:
+	picker.visible = picking and not menu.visible
+	get_tree().paused = menu.visible or picking
+	if menu.visible:
+		(restart_button if game_over else resume_button).grab_focus()
+	elif picking:
+		(choices.get_child(0) as Button).grab_focus()
 
 
 func _on_player_died() -> void:
 	game_over = true
-	_open_menu("Game over: %d" % score)
+	_open_menu("Wave %d, score %d" % [wave, score])
 
 
 func _open_menu(title: String) -> void:
 	# A disconnect after death must not replace the game over screen.
 	if menu.visible:
 		return
-	get_tree().paused = true
 	menu_title.text = title
 	resume_button.visible = not game_over
 	menu.show()
-	(restart_button if game_over else resume_button).grab_focus()
+	_sync_overlays()
 
 
 func _close_menu() -> void:
 	menu.hide()
-	get_tree().paused = false
+	_sync_overlays()
 
 
 func _restart() -> void:
@@ -101,7 +169,8 @@ func _restart() -> void:
 
 
 func _update_hud() -> void:
-	stats.text = "Health %d   Darts %d   Score %d" % [player.health, player.charges, score]
+	stats.text = "Health %d   Darts %d   Wave %d   Score %d" % [
+			player.health, player.charges, wave, score]
 	hint.text = "%s to dart" % Controls.dart_prompt()
 
 

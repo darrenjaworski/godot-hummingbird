@@ -8,7 +8,9 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 
 - Two charges, each recharging in 0.9 s. A kill refunds one.
 - Darts bounce off walls. A bounce doesn't extend the dart.
-- Three health. A hit gives one second of invulnerability.
+- Clear every enemy to end a wave, then pick one of three upgrades. Picks stack. Each wave is larger and faster.
+- Shielded enemies turn slowly, deflect darts from the front and die from behind.
+- Three health for the whole run, with no healing yet. A hit gives one second of invulnerability.
 - Enemies fade in harmlessly before they become dangerous.
 - Tuning values are exported on the player, enemy and main scenes. Change them in the inspector.
 
@@ -24,14 +26,16 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 
 ## Milestones
 
-1. **Feel (now).** One gray-box room, one enemy. Tune on a real controller until moving around is fun by itself.
-2. **A run.** Waves, two more enemy types that ask for different dart angles, and a choice of one from three upgrades between waves. Start with about six upgrades.
+1. **Feel (done).** One gray-box room, one enemy. Tune on a real controller until moving around is fun by itself.
+2. **A run (now).** Built: waves, a shielded enemy, a pick of three upgrades between waves, and three stacking upgrades. To do: one more enemy type and about three more upgrades (ideas: Long Needle, Afterimage, Overreach).
 3. **Presentation.** Art, sound, title screen, saved settings and high score, Steam Deck check.
 
 ## Decisions
 
+- **Theme: a hummingbird in a moonlit garden.** Enemies are insects. Hummingbirds eat them, which is why kills refund darts. Prompts are in `assets/PROMPTS.md`.
 - **No gun.** The dart is the only attack. A gun would let players avoid choosing a dart line.
 - **Darts bounce off walls.** Banking a shot is a way to line up a chain.
+- **Aim follows movement** when the right stick is centered, after a 0.25 s hold. Playtested and kept.
 - **Single player only.** No co-op.
 - **Runs are roguelite.** Clear a wave, pick an upgrade, go again until you die.
 - **Platforms:** PC and Mac with a controller, and Steam Deck. No web version.
@@ -40,6 +44,5 @@ The test for new ideas, upgrades included: does it make choosing a dart line mor
 
 ## Open questions
 
-- With the right stick centered, should aim follow movement or hold? It follows now, after a 0.25 s hold. Compare using `aim_follows_move` on the player scene.
-- What is the theme, and why do kills refund darts?
+- Should clearing a wave restore any health?
 - Do upgrades last for one run only, or does anything carry over between runs?
