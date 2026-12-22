@@ -47,6 +47,32 @@ Steps:
 
 Sprites face right and are seen from directly above.
 
+## Generating sound
+
+Natural sounds (whooshes, impacts, ambience) come from the ElevenLabs MCP server. Sounds that need an exact pitch (pops, chimes) are synthesized in code. **ElevenLabs spends the user's credits, so say how many sounds and what they cost, and ask before generating.** This overrides the server's own advice that sound effects need no confirmation.
+
+Setup, once per machine: `claude mcp add --scope user --transport http elevenlabs https://api.elevenlabs.io/v1/mcp`, then the user signs in through `/mcp`. There is no API key. Don't use the retired local `elevenlabs-mcp` package.
+
+The tools are named `mcp__elevenlabs__*`. For sound effects, use only these:
+
+1. `account_get_usage`: credits left.
+2. `creative_generate_in_flow` with `node_type: "sfx"`, `model_id: "eleven_text_to_sound_v3"` and the flow ID from `assets/SOUNDS.md`, so everything stays on one canvas. Add `estimate_only: true` for a free price check, and `generations_count: 3` for takes to choose from.
+3. `creative_get_flow_run_status` with the returned session IDs, until `all_completed`. It can take several minutes. Never generate again to retry; that charges twice.
+   - For a loop or a set length, use `creative_add_flow_node` with `loop: true` or `duration_seconds` (0.5 to 30), then `creative_run_flow_nodes`.
+
+Prompts: one sound each, one short sentence, say "dry, no reverb, no music", and avoid visual words.
+
+Then, with each finished file's URL (links expire after about a day):
+
+```sh
+tools/sound.sh fetch "URL" dart_1       # into assets/raw/sfx/
+tools/sound.sh play dart_1 dart_2       # the user picks by ear; agents can't judge sound
+tools/sound.sh use dart_1 dart          # trim and level into assets/sfx/dart.wav
+tools/sound.sh loop garden_1 garden     # for loops: no trimming; then set edit/loop_mode=2 in its .import
+```
+
+Record the prompt, generation IDs and chosen take in `assets/SOUNDS.md`. Don't commit canvas links; they can contain sign-in codes.
+
 ## Rules
 
 - Read move, aim and dart input through `Controls`, never `Input` directly.
