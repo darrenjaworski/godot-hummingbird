@@ -5,6 +5,7 @@ extends Node2D
 const ARENA := Rect2(16, 28, 608, 316)
 const GARDEN := preload("res://assets/sprites/arena.png")
 const ENEMY := preload("res://scenes/enemy.tscn")
+const WASP := preload("res://scenes/wasp.tscn")
 const SHIELDED_ENEMY := preload("res://scenes/shielded_enemy.tscn")
 
 @export var first_wave_size := 5
@@ -12,6 +13,8 @@ const SHIELDED_ENEMY := preload("res://scenes/shielded_enemy.tscn")
 @export var max_enemies := 5
 @export var first_shielded_wave := 2
 @export_range(0.0, 1.0) var shielded_chance := 0.3
+@export var first_wasp_wave := 3
+@export_range(0.0, 1.0) var wasp_chance := 0.2
 @export var speed_growth := 0.04
 @export var min_spawn_distance := 140.0
 
@@ -85,13 +88,23 @@ func spawn_enemy() -> void:
 		return
 	_to_spawn -= 1
 	_alive += 1
-	var shielded := wave >= first_shielded_wave and randf() < shielded_chance
-	var enemy: Enemy = (SHIELDED_ENEMY if shielded else ENEMY).instantiate()
+	var enemy: Enemy = _pick_enemy().instantiate()
 	enemy.speed *= 1.0 + speed_growth * (wave - 1)
 	enemy.target = player
 	enemy.position = _spawn_point()
 	enemy.killed.connect(_on_enemy_killed)
 	enemies.add_child(enemy)
+
+
+func _pick_enemy() -> PackedScene:
+	var roll := randf()
+	if wave >= first_wasp_wave:
+		if roll < wasp_chance:
+			return WASP
+		roll -= wasp_chance
+	if wave >= first_shielded_wave and roll < shielded_chance:
+		return SHIELDED_ENEMY
+	return ENEMY
 
 
 func _spawn_point() -> Vector2:
@@ -121,7 +134,7 @@ func _open_picker() -> void:
 	for old in choices.get_children():
 		choices.remove_child(old)
 		old.queue_free()
-	for id: StringName in Upgrades.pick(3):
+	for id: StringName in Upgrades.pick(3, player):
 		var info: Array = Upgrades.ALL[id]
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(170, 110)
@@ -137,6 +150,7 @@ func _open_picker() -> void:
 func _pick_upgrade(id: StringName) -> void:
 	Sfx.play(&"upgrade")
 	player.add_upgrade(id)
+	_update_hud()
 	picking = false
 	_sync_overlays()
 	start_wave()

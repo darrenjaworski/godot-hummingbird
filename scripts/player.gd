@@ -28,6 +28,9 @@ const MAX_RICOCHETS := 3
 @export var ricochet_time := 0.04
 @export var slipstream_time := 1.2
 @export var slipstream_boost := 0.3
+@export var needle_time := 0.035
+@export var needle_recharge_penalty := 0.15
+@export var afterimage_time := 0.4
 
 @export_group("Aim")
 ## With the right stick centered, aim where the left stick is moving.
@@ -55,6 +58,9 @@ var _blocked_by: Array[Enemy] = []
 var _aim_hold_left := 0.0
 var _slipstream_left := 0.0
 var _chain_left := 0.0
+var _overreaching := false
+## Afterimage segments: [from, to, seconds left].
+var _trail: Array[Array] = []
 var _buffer_left := 0.0
 var _recharge_left := 0.0
 var _invulnerable_left := 0.0
@@ -75,11 +81,12 @@ func _physics_process(delta: float) -> void:
 	if _chain_left <= 0.0:
 		chain = 0
 	_recharge(delta)
+	_update_trail(delta)
 
 	_buffer_left = maxf(_buffer_left - delta, 0.0)
 	if Controls.dart_pressed():
 		_buffer_left = dart_buffer
-	if _buffer_left > 0.0 and charges > 0 and not is_darting():
+	if _buffer_left > 0.0 and _can_pay_for_dart() and not is_darting():
 		_start_dart()
 
 	if is_darting():
@@ -100,10 +107,13 @@ func is_darting() -> bool:
 
 ## How full the next dart is, from 0 to 1.
 func recharge_progress() -> float:
-	return clampf(1.0 - _recharge_left / recharge_time, 0.0, 1.0)
+	return clampf(1.0 - _recharge_left / _recharge_duration(), 0.0, 1.0)
 
 
 func add_upgrade(id: StringName) -> void:
+	if id == Upgrades.NECTAR:
+		health = mini(health + 1, max_health)
+		return
 	upgrades[id] = stacks(id) + 1
 
 
@@ -142,6 +152,30 @@ static func assisted_aim(origin: Vector2, direction: Vector2, targets: Array[Vec
 	return best
 
 
+## Overreach can spend health, but never the last flower.
+func _can_pay_for_dart() -> bool:
+	return charges > 0 or (stacks(Upgrades.OVERREACH) > 0 and health > 1)
+
+
+func _recharge_duration() -> float:
+	return recharge_time * (1.0 + needle_recharge_penalty * stacks(Upgrades.LONG_NEEDLE))
+
+
+func _update_trail(delta: float) -> void:
+	for segment in _trail:
+		segment[2] -= delta
+	_trail = _trail.filter(func(segment: Array) -> bool: return segment[2] > 0.0)
+	for segment in _trail:
+		for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
+			if _touches(enemy, segment[0], segment[1]) and enemy.take_dart(segment[0]) == Enemy.Hit.KILLED:
+				_on_kill()
+
+
+func _touches(enemy: Enemy, from: Vector2, to: Vector2) -> bool:
+	var closest := Geometry2D.get_closest_point_to_segment(enemy.global_position, from, to)
+	return closest.distance_to(enemy.global_position) <= RADIUS + Enemy.RADIUS
+
+
 func _start_dart() -> void:
 	var targets: Array[Vector2] = []
 	# Assist is for sticks; a mouse is already precise.
@@ -150,11 +184,15 @@ func _start_dart() -> void:
 			targets.append(enemy.global_position)
 	_dart_direction = assisted_aim(
 			global_position, aim, targets, assist_range, deg_to_rad(assist_degrees))
-	_dart_left = dart_time
+	_dart_left = dart_time + needle_time * stacks(Upgrades.LONG_NEEDLE)
 	_dart_bounces = 0
 	_blocked_by.clear()
 	_buffer_left = 0.0
-	charges -= 1
+	_overreaching = charges == 0
+	if _overreaching:
+		health -= 1
+	else:
+		charges -= 1
 	Sfx.play(&"dart", 1.0, 0.08)
 	Feel.rumble(0.3, 0.0, 0.08)
 	stats_changed.emit()
@@ -167,7 +205,10 @@ func _move_dart(delta: float) -> void:
 	for leg in MAX_BOUNCES + 1:
 		var from := global_position
 		var collision := move_and_collide(motion)
-		if _hit_enemies_between(from, global_position) or collision == null:
+		var deflected := _hit_enemies_between(from, global_position)
+		if stacks(Upgrades.AFTERIMAGE) > 0:
+			_trail.append([from, global_position, afterimage_time * stacks(Upgrades.AFTERIMAGE)])
+		if deflected or collision == null:
 			return
 		motion = collision.get_remainder().bounce(collision.get_normal())
 		Sfx.play(&"bounce", 1.0, 0.08)
@@ -204,10 +245,7 @@ func _update_aim(delta: float) -> void:
 ## Returns true if a shield deflected the dart.
 func _hit_enemies_between(from: Vector2, to: Vector2) -> bool:
 	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
-		var closest := Geometry2D.get_closest_point_to_segment(enemy.global_position, from, to)
-		if closest.distance_to(enemy.global_position) > RADIUS + Enemy.RADIUS:
-			continue
-		if enemy in _blocked_by:
+		if enemy in _blocked_by or not _touches(enemy, from, to):
 			continue
 		match enemy.take_dart(from):
 			Enemy.Hit.KILLED:
@@ -215,7 +253,7 @@ func _hit_enemies_between(from: Vector2, to: Vector2) -> bool:
 			Enemy.Hit.BLOCKED:
 				_blocked_by.append(enemy)
 				Sfx.play(&"shield", 1.0, 0.03)
-				global_position = closest
+				global_position = Geometry2D.get_closest_point_to_segment(enemy.global_position, from, to)
 				if _dart_direction.dot(enemy.facing) < 0.0:
 					_bounce(enemy.facing)
 				return true
@@ -230,6 +268,9 @@ func _on_kill() -> void:
 		limit += stacks(Upgrades.BANK_SHOT)
 	# maxi keeps darts already banked past the normal limit.
 	charges = maxi(charges, mini(charges + refund, limit))
+	if _overreaching:
+		_overreaching = false
+		health = mini(health + 1, max_health)
 	if stacks(Upgrades.SLIPSTREAM) > 0:
 		_slipstream_left = slipstream_time
 	chain += 1
@@ -243,13 +284,13 @@ func _on_kill() -> void:
 
 func _recharge(delta: float) -> void:
 	if charges >= max_charges:
-		_recharge_left = recharge_time
+		_recharge_left = _recharge_duration()
 		return
 	_recharge_left -= delta
 	if _recharge_left <= 0.0:
 		charges += 1
 		Sfx.play(&"recharge")
-		_recharge_left = recharge_time
+		_recharge_left = _recharge_duration()
 		stats_changed.emit()
 
 
@@ -260,6 +301,9 @@ func _update_bird() -> void:
 
 
 func _draw() -> void:
+	for segment in _trail:
+		draw_line(segment[0] - global_position, segment[1] - global_position,
+				Color("ffd166", 0.5 * minf(segment[2] / afterimage_time, 1.0)), RADIUS * 1.4)
 	if is_darting():
 		draw_line(Vector2.ZERO, -_dart_direction * 44.0, Color("ffd166", 0.45), RADIUS)
 	else:

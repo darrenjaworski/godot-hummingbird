@@ -102,6 +102,14 @@ def hurt():
     return mix((0, 0.8, body), (0, 0.5, noise(0.12, lambda t: 900, decay(30))))
 
 
+def wasp():
+    n = 0.45
+    swell = lambda t: math.sin(math.pi * min(t / n, 1.0)) ** 0.7
+    buzz = glide(n, lambda t: 150 + 130 * (t / n) ** 2, lambda t: 1.0)
+    return [math.tanh(3 * v) * swell(i / RATE) * (0.75 + 0.25 * math.sin(TAU * 31 * i / RATE))
+            for i, v in enumerate(buzz)]
+
+
 def wave_clear():
     notes = [523.25, 659.26, 783.99, 1046.5]
     return mix(*[(0.09 * i, 0.8, bell(f, 0.75, 6)) for i, f in enumerate(notes)])
@@ -112,7 +120,7 @@ def upgrade():
     return mix(*[(0.05 * i, 0.7, bell(f, 0.5, 9)) for i, f in enumerate(notes)])
 
 
-RECIPES = {f.__name__: f for f in (dart, bounce, recharge, kill, shield, hurt, wave_clear, upgrade)}
+RECIPES = {f.__name__: f for f in (dart, bounce, recharge, kill, shield, hurt, wasp, wave_clear, upgrade)}
 
 unknown = set(sys.argv[1:]) - RECIPES.keys()
 if unknown:

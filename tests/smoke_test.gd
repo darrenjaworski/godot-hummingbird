@@ -65,6 +65,8 @@ func _ready() -> void:
 
 	await _test_shield(player)
 	await _test_upgrades(player)
+	await _test_wasp(player)
+	await _test_new_upgrades(player)
 	await _test_wave_loop(player)
 	await _test_sound(player)
 
@@ -132,7 +134,66 @@ func _test_upgrades(player: Player) -> void:
 	await get_tree().create_timer(0.2).timeout
 
 
+func _test_wasp(player: Player) -> void:
+	var wasp: Wasp = load("res://scenes/wasp.tscn").instantiate()
+	wasp.position = Vector2(200, 180)
+	wasp.target = player
+	wasp.spawn_time = 0.0
+	player.position = Vector2(320, 180)
+	_main.enemies.add_child(wasp)
+	await _frames(3)
+	_check(wasp.state == Wasp.State.AIM, "a wasp in range lines up")
+	player.position = Vector2(320, 300)
+	await get_tree().create_timer(wasp.aim_time - wasp.lock_time + 0.1).timeout
+	var path := wasp.facing
+	player.position = Vector2(500, 60)
+	await get_tree().create_timer(wasp.lock_time).timeout
+	_check(wasp.state == Wasp.State.CHARGE and wasp.facing == path, "it charges down the locked path")
+	var ahead := wasp.position + path * 30.0
+	_check(wasp.take_dart(ahead) == Enemy.Hit.BLOCKED, "its stinger deflects a head-on dart")
+	await get_tree().create_timer(wasp.charge_time).timeout
+	_check(wasp.state == Wasp.State.REST, "it rests after a charge")
+	_check(wasp.take_dart(wasp.position + wasp.facing * 30.0) == Enemy.Hit.KILLED,
+			"a resting wasp can be hit from anywhere")
+
+
+func _test_new_upgrades(player: Player) -> void:
+	player.health = player.max_health
+	_check(not Upgrades.is_useful(Upgrades.NECTAR, player), "Nectar is only offered when hurt")
+	player.health = 1
+	player.add_upgrade(Upgrades.NECTAR)
+	_check(player.health == 2, "Nectar restores a flower")
+
+	var recharge := player._recharge_duration()
+	player.add_upgrade(Upgrades.LONG_NEEDLE)
+	_check(player._recharge_duration() > recharge, "Long Needle slows recharging")
+
+	player.charges = 0
+	_check(not player._can_pay_for_dart(), "no darts means no dart")
+	player.add_upgrade(Upgrades.OVERREACH)
+	player._start_dart()
+	_check(player.health == 1 and player._dart_left > player.dart_time, "Overreach pays with a flower")
+	player._on_kill()
+	_check(player.health == 2, "an Overreach kill pays it back")
+	player._dart_left = 0.0
+	player.charges = 0
+	player.health = 1
+	_check(not player._can_pay_for_dart(), "Overreach never spends the last flower")
+	player.health = player.max_health
+
+	player.add_upgrade(Upgrades.AFTERIMAGE)
+	player._trail.append([Vector2(100, 100), Vector2(200, 100), player.afterimage_time])
+	var moth: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	moth.position = Vector2(150, 105)
+	_main.enemies.add_child(moth)
+	await _frames(3)
+	_check(not is_instance_valid(moth), "Afterimage kills what touches the path")
+	await get_tree().create_timer(player.afterimage_time + 0.2).timeout
+	_check(player._trail.is_empty(), "the afterimage fades")
+
+
 func _test_wave_loop(player: Player) -> void:
+	player.health = player.max_health
 	_main._to_spawn = 1
 	_main._alive = 0
 	_main.spawn_enemy()

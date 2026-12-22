@@ -38,17 +38,31 @@ func _physics_process(delta: float) -> void:
 		return
 	if target == null:
 		return
+	_move(delta)
+	_update_look()
+	if global_position.distance_to(target.global_position) < RADIUS + Player.RADIUS:
+		target.take_hit()
+
+
+## Walks at the player. Other enemy types override this.
+func _move(delta: float) -> void:
 	var wanted := global_position.direction_to(target.global_position)
 	if shielded:
 		var turn := facing.angle_to(wanted)
 		facing = facing.rotated(clampf(turn, -turn_speed * delta, turn_speed * delta))
 	else:
 		facing = wanted
-	_update_look()
 	velocity = global_position.direction_to(target.global_position) * speed
 	move_and_slide()
-	if global_position.distance_to(target.global_position) < RADIUS + Player.RADIUS:
-		target.take_hit()
+
+
+## Whether a dart coming from `from` would be deflected.
+func _is_guarded(from: Vector2) -> bool:
+	return shielded and (from - global_position).dot(facing) > 0.0
+
+
+func is_spawning() -> bool:
+	return _spawn_left > 0.0
 
 
 ## Resolves a dart that came from `from`. Kills only once, so one dart can't
@@ -56,7 +70,7 @@ func _physics_process(delta: float) -> void:
 func take_dart(from: Vector2) -> Hit:
 	if _dead:
 		return Hit.NONE
-	if shielded and (from - global_position).dot(facing) > 0.0:
+	if _is_guarded(from):
 		return Hit.BLOCKED
 	_dead = true
 	killed.emit()

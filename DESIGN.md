@@ -10,7 +10,8 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 - Darts bounce off walls. A bounce doesn't extend the dart.
 - Clear every enemy to end a wave, then pick one of three upgrades. Picks stack. Each wave is larger and faster.
 - Shielded enemies turn slowly, deflect darts from the front and die from behind.
-- Three health for the whole run, with no healing yet. A hit gives one second of invulnerability.
+- Wasps line up a visible path, charge down it, then rest. Their stinger deflects head-on darts during the charge.
+- Three health. The only healing is the Nectar upgrade, which costs a pick and is offered only when hurt. A hit gives one second of invulnerability.
 - Enemies fade in harmlessly before they become dangerous.
 - Tuning values are exported on the player, enemy and main scenes. Change them in the inspector.
 
@@ -27,7 +28,7 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 ## Milestones
 
 1. **Feel (done).** One gray-box room, one enemy. Tune on a real controller until moving around is fun by itself.
-2. **A run (now).** Built: waves, a shielded enemy, a pick of three upgrades between waves, and three stacking upgrades. To do: one more enemy type and about three more upgrades (ideas: Long Needle, Afterimage, Overreach).
+2. **A run (now, needs playtesting).** Built: waves, three enemy types, and seven upgrades. To do: balance from real play.
 3. **Presentation.** Art, sound, title screen, saved settings and high score, Steam Deck check.
 
 ## Decisions
@@ -42,7 +43,11 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 
 The test for new ideas, upgrades included: does it make choosing a dart line more interesting?
 
+## Art still needed
+
+- The wasp is drawn in code. It could get a generated sprite to match the moth and beetle.
+
 ## Open questions
 
-- Should clearing a wave restore any health?
+- Is Nectar enough healing, or should clearing a wave restore health too?
 - Do upgrades last for one run only, or does anything carry over between runs?

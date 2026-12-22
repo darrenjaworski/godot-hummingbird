@@ -9,6 +9,7 @@ const VOLUMES := {
 	&"kill": -6.0,
 	&"shield": -11.0,
 	&"hurt": -4.0,
+	&"wasp": -12.0,
 	&"wave_clear": -9.0,
 	&"upgrade": -9.0,
 }
