@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Dart is a controller-first 2D twin-stick arena game. Godot 4.8, GL Compatibility, GDScript only. Read `DESIGN.md` before changing gameplay; it is between milestone 2 (balance) and 3 (presentation).
+Hummingbird is a controller-first 2D twin-stick arena game. Godot 4.8, GL Compatibility, GDScript only. Read `DESIGN.md` before changing gameplay; it is between milestone 2 (balance) and 3 (presentation).
 
 ## Commands
 
@@ -27,6 +27,15 @@ The smoke test drives the main scene with synthetic gamepad events. It can't jud
 - `scripts/wasp.gd`: the charging wasp
 - `scripts/upgrades.gd`: upgrade names and text; their effects are in `player.gd`
 - `scripts/main.gd`: waves, upgrade picker, score, HUD, menus
+
+## Building for Mac
+
+`godot --headless --path . --export-release macOS build/Hummingbird.zip` makes a universal app (Apple silicon and Intel). `build/` is not committed. It needs the 4.8 macOS export template in `~/Library/Application Support/Godot/export_templates/4.8.stable/`.
+
+- The app is signed ad hoc, not notarized, so other people's Macs block it until they allow it in System Settings > Privacy & Security.
+- Bump the version in both `project.godot` and `export_presets.cfg`.
+- `tools/make_icon.gd` renders `assets/icon.png` from the game's own art.
+- To check a build's contents: `godot --main-pack path/to/Hummingbird.app/Contents/Resources/Hummingbird.pck res://scenes/main.tscn`.
 
 ## Generating art
 

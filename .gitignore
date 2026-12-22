@@ -1,8 +1,7 @@
 # Godot
 .godot/
 *.translation
-export/
-export_presets.cfg
+build/
 
 # OS
 .DS_Store

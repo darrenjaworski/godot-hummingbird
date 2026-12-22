@@ -1,4 +1,4 @@
-# Dart
+# Hummingbird
 
 A controller-first twin-stick arena game made with Godot 4.8. Your only move is the dart: it dodges, it kills, and every kill gives it back.
 
