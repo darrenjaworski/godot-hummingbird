@@ -7,3 +7,7 @@ export_presets.cfg
 # OS
 .DS_Store
 Thumbs.db
+
+# Local tool dependencies
+.tools/
+__pycache__/

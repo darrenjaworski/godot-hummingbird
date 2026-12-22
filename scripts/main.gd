@@ -3,6 +3,7 @@ extends Node2D
 ## Main keeps processing while paused; everything under World stops.
 
 const ARENA := Rect2(16, 28, 608, 316)
+const GARDEN := preload("res://assets/sprites/arena.png")
 const ENEMY := preload("res://scenes/enemy.tscn")
 const SHIELDED_ENEMY := preload("res://scenes/shielded_enemy.tscn")
 
@@ -175,5 +176,5 @@ func _update_hud() -> void:
 
 
 func _draw() -> void:
-	draw_rect(ARENA, Color("22223b"))
+	draw_texture_rect(GARDEN, ARENA, false)
 	draw_rect(ARENA, Color("4a4e69"), false, 2.0)

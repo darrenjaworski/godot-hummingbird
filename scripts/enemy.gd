@@ -17,6 +17,8 @@ const RADIUS := 9.0
 var target: Player
 var facing := Vector2.DOWN
 
+@onready var sprite: Sprite2D = $Sprite
+
 var _spawn_left := 0.0
 var _dead := false
 
@@ -26,19 +28,23 @@ func _ready() -> void:
 	add_to_group("enemies")
 	if target != null:
 		facing = global_position.direction_to(target.global_position)
+	_update_look()
 
 
 func _physics_process(delta: float) -> void:
 	if _spawn_left > 0.0:
 		_spawn_left -= delta
-		queue_redraw()
+		_update_look()
 		return
 	if target == null:
 		return
+	var wanted := global_position.direction_to(target.global_position)
 	if shielded:
-		var turn := facing.angle_to(global_position.direction_to(target.global_position))
+		var turn := facing.angle_to(wanted)
 		facing = facing.rotated(clampf(turn, -turn_speed * delta, turn_speed * delta))
-		queue_redraw()
+	else:
+		facing = wanted
+	_update_look()
 	velocity = global_position.direction_to(target.global_position) * speed
 	move_and_slide()
 	if global_position.distance_to(target.global_position) < RADIUS + Player.RADIUS:
@@ -58,12 +64,15 @@ func take_dart(from: Vector2) -> Hit:
 	return Hit.KILLED
 
 
+func _update_look() -> void:
+	sprite.rotation = facing.angle()
+	sprite.modulate.a = 0.35 if _spawn_left > 0.0 else 1.0
+	queue_redraw()
+
+
 func _draw() -> void:
-	var color := Color("ef476f")
 	if _spawn_left > 0.0:
-		draw_arc(Vector2.ZERO, RADIUS + _spawn_left * 14.0, 0.0, TAU, 24, Color(color, 0.6), 1.5)
-	else:
-		draw_circle(Vector2.ZERO, RADIUS, color)
+		draw_arc(Vector2.ZERO, RADIUS + _spawn_left * 14.0, 0.0, TAU, 24, Color("ef476f", 0.6), 1.5)
 	if shielded:
 		var angle := facing.angle()
 		draw_arc(Vector2.ZERO, RADIUS + 3.0, angle - PI / 2, angle + PI / 2, 16, Color("8ecae6"), 3.0)

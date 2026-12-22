@@ -42,6 +42,10 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 
 The test for new ideas, upgrades included: does it make choosing a dart line more interesting?
 
+## Art still needed
+
+- `enemy_shielded` (the beetle). Generation was rate-limited; shielded enemies use the moth with a drawn shield until then.
+
 ## Open questions
 
 - Should clearing a wave restore any health?

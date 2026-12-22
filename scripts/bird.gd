@@ -1,9 +1,10 @@
 class_name Bird
 extends Node2D
 ## The player's look: body sprite plus fluttering wings. Visual only; the
-## hitbox stays on Player. The wings are placeholders until there is wing art.
+## hitbox stays on Player.
 
-const WING := Color("fbeed6")
+const WING := preload("res://assets/sprites/hummingbird_wing.png")
+const WING_LENGTH := 19.0
 const FLAPS_PER_SECOND := 11.0
 
 var darting := false
@@ -19,19 +20,20 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# Darting tucks the wings back; otherwise they beat, with a faint blur behind.
 	var beat := 0.5 + 0.5 * sin(_time * TAU * FLAPS_PER_SECOND)
-	var sweep := -13.0 if darting else lerpf(-5.0, 2.0, beat)
-	var span := 7.0 if darting else lerpf(13.0, 17.0, beat)
 	for side: float in [-1.0, 1.0]:
-		if not darting:
-			_draw_wing(side, -1.5, 16.0, 0.25)
-		_draw_wing(side, sweep, span, 0.85)
+		if darting:
+			_draw_wing(side, 1.3, 1.0)
+		else:
+			_draw_wing(side, 0.6, 0.25)
+			_draw_wing(side, lerpf(0.9, 0.3, beat), 0.95)
 
 
-func _draw_wing(side: float, sweep: float, span: float, alpha: float) -> void:
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(5.0, 2.0 * side),
-		Vector2(4.0 + sweep * 0.5, span * 0.65 * side),
-		Vector2(sweep, span * side),
-		Vector2(-3.0 + sweep * 0.5, span * 0.55 * side),
-		Vector2(-2.0, 2.0 * side),
-	]), Color(WING, alpha))
+## `back` is how far the wing sweeps towards the tail, in radians.
+func _draw_wing(side: float, back: float, alpha: float) -> void:
+	# The art points up with its leading edge on the left, so x is mirrored
+	# to put that edge towards the beak.
+	var size := WING.get_size()
+	var unit := WING_LENGTH / size.y
+	draw_set_transform(Vector2(4.0, 1.5 * side), back * side, Vector2(-unit, -side * unit))
+	draw_texture(WING, Vector2(-size.x / 2.0, -size.y), Color(1.0, 1.0, 1.0, alpha))
+	draw_set_transform(Vector2.ZERO)

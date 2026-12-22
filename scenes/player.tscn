@@ -16,6 +16,7 @@ script = ExtResource("1")
 shape = SubResource("shape")
 
 [node name="Bird" type="Node2D" parent="."]
+texture_filter = 4
 script = ExtResource("2")
 
 [node name="Body" type="Sprite2D" parent="Bird"]

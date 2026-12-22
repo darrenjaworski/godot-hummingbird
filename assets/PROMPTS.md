@@ -1,6 +1,6 @@
 # Art prompts
 
-Theme: a hummingbird in a moonlit garden, seen from directly above. Save results in `assets/raw/` under the names below. Make `player_body` first and use it as the style reference for the others.
+Theme: a hummingbird in a moonlit garden, seen from directly above. Save results in `assets/raw/` under the names below. `player_body_v2` is the approved bird. Use it as the reference for the other sprites, but not for the arena.
 
 If a model can't output transparency, replace "plain transparent background" with "solid flat #00FF00 background".
 
@@ -14,15 +14,15 @@ Edit this top-down hummingbird game sprite. Keep the same body shape, head, eyes
 
 ## player_wing.png (1:1)
 
-Top-down view from directly overhead of one single hummingbird wing, detached, no bird. The wing root is at the bottom center and the wing extends straight up, slim and slightly swept to the left. Cream feathers with pale gold tips. Bold simple silhouette, flat colors, thick clean shapes, two or three tones, matching the hummingbird reference. No text, no shadow, plain transparent background.
+Use the reference image only for its art style and colors. Do not include the bird. Top-down view from directly overhead of one single hummingbird wing, detached, no bird. The wing root is at the bottom center and the wing extends straight up, slim and slightly swept to the left. Cream feathers with pale gold tips. Bold simple silhouette, flat colors, thick clean shapes, two or three tones, matching the hummingbird reference. No text, no shadow, plain transparent background.
 
 ## enemy_chaser.png (1:1)
 
-Top-down view from directly overhead of a small round moth. Single game sprite, facing right, centered. Compact, nearly circular outline with short rounded wings held close to the body and two tiny antennae pointing right. Red-pink with darker crimson markings. Bold simple silhouette, flat colors, thick clean shapes, two or three tones, readable at 48 pixels. No text, no ground shadow, plain transparent background.
+Use the reference image only for its art style: flat shapes, thick clean forms, limited tones. Do not include the bird. Top-down view from directly overhead of a small round moth. Single game sprite, facing right, centered. Compact, nearly circular outline with short rounded wings held close to the body and two tiny antennae pointing right. Red-pink with darker crimson markings. Bold simple silhouette, flat colors, thick clean shapes, two or three tones, readable at 48 pixels. No text, no ground shadow, plain transparent background.
 
 ## enemy_shielded.png (1:1)
 
-Top-down view from directly overhead of a round armored beetle. Single game sprite, facing right, centered. The front half, on the right side, is covered by a wide curved pale ice-blue armor plate. The back half, on the left side, is soft, unarmored and bright red-pink, clearly the weak spot. Strong contrast between the two halves. Tiny legs, nearly circular outline. Bold simple silhouette, flat colors, thick clean shapes, two or three tones, readable at 48 pixels. No text, no ground shadow, plain transparent background.
+Use the reference image only for its art style: flat shapes, thick clean forms, limited tones. Do not include the bird. Top-down view from directly overhead of a round armored beetle. Single game sprite, facing right, centered. The front half, on the right side, is covered by a wide curved pale ice-blue armor plate. The back half, on the left side, is soft, unarmored and bright red-pink, clearly the weak spot. Strong contrast between the two halves. Tiny legs, nearly circular outline. Bold simple silhouette, flat colors, thick clean shapes, two or three tones, readable at 48 pixels. No text, no ground shadow, plain transparent background.
 
 ## arena.png (about 2432x1264, or 16:9 and cropped)
 
