@@ -8,13 +8,13 @@ ElevenLabs flow for this game: `Fr1cg3BCMzWldlLG3FEF`
 | --- | --- | --- | --- | --- |
 | Night garden: breeze | ElevenLabs `eleven_text_to_sound_v3` | Quiet night garden ambience, soft distant crickets, light breeze through leaves, steady and even, no birds, no music (30 s loop) | `night_garden_1` | Yes, layered by `tools/mix_ambience.py` |
 | Night garden: crickets | ElevenLabs `eleven_text_to_sound_v3` | Field crickets chirping gently at night, soft high-pitched steady trill, a few near and many far, calm, no wind, no birds (30 s loop, prompt influence 0.5) | `crickets_1` | Yes, same mix |
-| Dart whoosh | ElevenLabs `eleven_text_to_sound_v3` | Short airy whoosh of a tiny bird darting past very fast, soft feather flutter, dry, no reverb, no music (0.6 s) | `dart_whoosh_1`, `dart_whoosh_2` | Not chosen |
-| Wall bounce | ElevenLabs `eleven_text_to_sound_v3` | Small soft body bouncing off leafy hedge, quick springy tap with a light leaf rustle, close-mic, dry (0.5 s) | `bounce_1`, `bounce_2` | Not chosen |
-| Shield clink | ElevenLabs `eleven_text_to_sound_v3` | Sharp thin beak glancing off a hard beetle shell, bright short clink with a hollow tick, close-mic, dry (0.5 s) | `shield_1`, `shield_2` | Not chosen |
-| Hurt | ElevenLabs `eleven_text_to_sound_v3` | Tiny bird struck, soft dull thump with a burst of ruffled feathers and one short startled chirp, close-mic, dry (0.7 s) | `hurt_1`, `hurt_2` | Not chosen |
-| `dart`, `bounce`, `recharge`, `kill`, `shield`, `hurt`, `death`, `wasp`, `wave_clear`, `upgrade` | Code | `tools/synth_sounds.py` | n/a | Yes |
+| Dart whoosh | ElevenLabs `eleven_text_to_sound_v3` | Short airy whoosh of a tiny bird darting past very fast, soft feather flutter, dry, no reverb, no music (0.6 s) | `dart_whoosh_1`, `dart_whoosh_2` | Take 2: `tools/sound.sh use dart_whoosh_2 dart 0.08` |
+| Wall bounce | ElevenLabs `eleven_text_to_sound_v3` | Small soft body bouncing off leafy hedge, quick springy tap with a light leaf rustle, close-mic, dry (0.5 s) | `bounce_1`, `bounce_2` | No, the coded one was preferred |
+| Shield clink | ElevenLabs `eleven_text_to_sound_v3` | Sharp thin beak glancing off a hard beetle shell, bright short clink with a hollow tick, close-mic, dry (0.5 s) | `shield_1`, `shield_2` | No, the coded one was preferred |
+| Hurt | ElevenLabs `eleven_text_to_sound_v3` | Tiny bird struck, soft dull thump with a burst of ruffled feathers and one short startled chirp, close-mic, dry (0.7 s) | `hurt_1`, `hurt_2` | No, the coded one was preferred |
+| `bounce`, `recharge`, `kill`, `shield`, `hurt`, `death`, `wasp`, `wave_clear`, `upgrade` | Code | `tools/synth_sounds.py` | n/a | Yes |
 
-To use a take instead of a coded sound, delete `assets/sfx/NAME.wav` and run `tools/sound.sh use TAKE NAME`. Raw takes come out very quiet; the scripts level them.
+To use a take instead of a coded sound, delete `assets/sfx/NAME.wav` and run `tools/sound.sh use TAKE NAME`. Remove its recipe from `tools/synth_sounds.py` too, or the script will overwrite it. Raw takes come out very quiet; the scripts level them.
 
 ## Music
 

@@ -3,7 +3,7 @@
 #
 #   tools/sound.sh fetch URL NAME      save a generated sound to assets/raw/sfx/NAME.mp3
 #   tools/sound.sh play NAME...        play raw sounds in order (macOS)
-#   tools/sound.sh use NAME OUT        trim, level and save as assets/sfx/OUT.wav
+#   tools/sound.sh use NAME OUT [SKIP] trim, level and save as assets/sfx/OUT.wav, cutting SKIP seconds off a slow start
 #   tools/sound.sh loop NAME OUT       level only, save as assets/sfx/OUT.wav (keeps the loop intact)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -38,12 +38,12 @@ play)
 	done
 	;;
 use)
-	[ $# -eq 2 ] || usage
+	[ $# -eq 2 ] || [ $# -eq 3 ] || usage
 	file=$(source_file "$1"); mkdir -p "$out"; new_file "$out/$2.wav"
 	# Trim quiet at both ends; the reversed fade-in is a 10 ms fade-out.
 	trim="silenceremove=start_periods=1:start_threshold=-45dB"
 	ffmpeg -v error -nostdin -i "$file" -ac 1 -ar 44100 \
-		-af "volume=$(gain "$file")dB,$trim,areverse,$trim,afade=d=0.01,areverse" "$out/$2.wav"
+		-af "volume=$(gain "$file")dB,$trim,areverse,$trim,afade=d=0.01,areverse,atrim=start=${3:-0},asetpts=PTS-STARTPTS,afade=d=0.005" "$out/$2.wav"
 	report "$out/$2.wav"
 	;;
 loop)

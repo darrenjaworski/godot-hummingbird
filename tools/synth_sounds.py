@@ -65,14 +65,6 @@ def bell(freq, seconds, rate):
         + 0.12 * math.exp(-t * rate * 2) * math.sin(TAU * freq * 3.01 * t)))
 
 
-def dart():
-    n = 0.22
-    swell = lambda t: math.sin(math.pi * (t / n) ** 0.6) ** 2
-    flutter = lambda t: 0.8 + 0.2 * math.sin(TAU * 48 * t)
-    return noise(n, lambda t: 800 + 2600 * math.sin(math.pi * (t / n) ** 0.7),
-                 lambda t: swell(t) * flutter(t))
-
-
 def bounce():
     leaves = [(0.028 * i, 0.7 ** i, noise(0.06, lambda t: 2600, decay(70), 0.9, i + 2)) for i in range(4)]
     return mix((0, 0.9, glide(0.14, lambda t: 110 + 90 * math.exp(-t * 40), decay(32))), *leaves)
@@ -127,7 +119,7 @@ def upgrade():
     return mix(*[(0.05 * i, 0.7, bell(f, 0.5, 9)) for i, f in enumerate(notes)])
 
 
-RECIPES = {f.__name__: f for f in (dart, bounce, recharge, kill, shield, hurt, death, wasp, wave_clear, upgrade)}
+RECIPES = {f.__name__: f for f in (bounce, recharge, kill, shield, hurt, death, wasp, wave_clear, upgrade)}
 
 unknown = set(sys.argv[1:]) - RECIPES.keys()
 if unknown:

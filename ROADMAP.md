@@ -28,7 +28,7 @@ What's done, what's next and what's undecided. The rules and settled decisions a
 - [x] Mac build
 - [ ] Linux build, tested on a Steam Deck
 - [x] Night garden ambience
-- [ ] Choose between the coded and ElevenLabs takes of `dart`, `bounce`, `shield` and `hurt`; see `assets/SOUNDS.md`
+- [x] Final picks for `dart`, `bounce`, `shield` and `hurt`
 - [ ] Optional: a Logic Pro version of the music, from the MIDI files in `assets/raw/music/`
 
 ## 4. Release: not started
