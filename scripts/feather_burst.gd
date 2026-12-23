@@ -6,6 +6,8 @@ const COUNT := 14
 const LIFETIME := 2.2
 const COLORS := [Color("fdeccb"), Color("f0b840"), Color("cf6a0a")]
 
+var colors: Array = COLORS
+
 var _age := 0.0
 ## Each feather: position, velocity, angle, spin, size, color, sway phase.
 var _feathers: Array[Dictionary] = []
@@ -22,7 +24,7 @@ func _ready() -> void:
 			angle = randf() * TAU,
 			spin = randf_range(-5.0, 5.0),
 			size = randf_range(0.7, 1.2),
-			color = COLORS[i % COLORS.size()],
+			color = colors[i % colors.size()],
 			phase = randf() * TAU,
 		})
 

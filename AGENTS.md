@@ -6,9 +6,10 @@ Hummingbird is a controller-first 2D twin-stick arena game. Godot 4.8, GL Compat
 
 - Run: `godot --path .`
 - After a fresh clone or a new `class_name`: `godot --headless --path . --import`
-- Test: `godot --headless --path . res://tests/smoke_test.tscn` (passes only if it prints `ALL TESTS PASSED`)
+- Test: `tests/run.sh` runs every `tests/*_test.tscn` at once, in about 20 seconds (passes only if it prints `EVERY TEST PASSED`)
+- Jump to a wave: `godot --path . -- --wave=6` starts there with one random upgrade per wave skipped. Never recorded as a best run, and ignored in release builds
 
-The smoke test drives the main scene with synthetic gamepad events. It can't judge feel, rumble or real hardware; those need a person with a controller.
+The smoke test covers the whole game and the boss test covers the mantis fight. Both drive the main scene with synthetic gamepad events. They can't judge feel, rumble or real hardware; those need a person with a controller.
 
 ## Layout
 
@@ -28,6 +29,7 @@ The smoke test drives the main scene with synthetic gamepad events. It can't jud
 - `scripts/hud_icons.gd`: health flowers and dart feathers, drawn in code
 - `scripts/enemy.gd`: moth and shielded beetle, and the base for other enemies (override `_move` and `_is_guarded`)
 - `scripts/wasp.gd`: the charging wasp
+- `scripts/mantis.gd`: the boss, drawn in code until it has art. `scripts/boss_bar.gd` shows its health
 - `scripts/upgrades.gd`: upgrade names and text; their effects are in `player.gd`
 - `scripts/main.gd`: waves, upgrade picker, score, HUD, menus
 
@@ -68,7 +70,7 @@ Sprites face right and are seen from directly above.
 
 ## Generating sound
 
-Natural sounds (whooshes, impacts, ambience) come from the ElevenLabs MCP server. Sounds that need an exact pitch (pops, chimes) are synthesized in code: edit a recipe in `tools/synth_sounds.py`, then run `python3 tools/synth_sounds.py NAME`. All current sounds are made this way. **ElevenLabs spends the user's credits, so say how many sounds and what they cost, and ask before generating.** This overrides the server's own advice that sound effects need no confirmation.
+Natural sounds (whooshes, impacts, ambience) come from the ElevenLabs MCP server. Sounds that need an exact pitch (pops, chimes) are synthesized in code: edit a recipe in `tools/synth_sounds.py`, then run `python3 tools/synth_sounds.py NAME`. Most sounds are made this way; `assets/SOUNDS.md` lists the source of each. **ElevenLabs spends the user's credits, so say how many sounds and what they cost, and ask before generating.** This overrides the server's own advice that sound effects need no confirmation.
 
 Setup, once per machine: `claude mcp add --scope user --transport http elevenlabs https://api.elevenlabs.io/v1/mcp`, then the user signs in through `/mcp`. There is no API key. Don't use the retired local `elevenlabs-mcp` package.
 

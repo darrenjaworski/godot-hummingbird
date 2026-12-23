@@ -11,6 +11,7 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 - Clear every enemy to end a wave, then pick one of three upgrades. Picks stack. Each wave is larger and faster.
 - Shielded enemies turn slowly, deflect darts from the front and die from behind.
 - Wasps line up a visible path, charge down it, then rest. Their stinger deflects head-on darts during the charge.
+- Every sixth wave is the mantis. Darts bounce off it except from behind while its back is open, just after it sweeps its claws. It takes six hits, and each one refunds the dart. Below half health it sweeps twice. A few moths join in, so there is always something to dart at.
 - Three health. The only healing is the Nectar upgrade, which costs a pick and is offered only when hurt. A hit gives one second of invulnerability.
 - Enemies fade in harmlessly before they become dangerous.
 - Tuning values are exported on the player, enemy and main scenes. Change them in the inspector.
@@ -32,7 +33,7 @@ Left stick moves, right stick aims, one button darts. The dart is both the dodge
 - **Darts bounce off walls.** Banking a shot is a way to line up a chain.
 - **Aim follows movement** when the right stick is centered, after a 0.25 s hold. Playtested and kept.
 - **Single player only.** No co-op.
-- **Runs are roguelite.** Clear a wave, pick an upgrade, go again until you die.
+- **Runs are roguelite.** Clear a wave, pick an upgrade, go again. Beating the first mantis, on wave 6, wins the run; you can stop there or keep going until you die.
 - **Platforms:** PC and Mac with a controller, and Steam Deck. No web version.
 
 The test for new ideas, upgrades included: does it make choosing a dart line more interesting?

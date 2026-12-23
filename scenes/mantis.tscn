@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/mantis.gd" id="2"]
+
+[sub_resource type="CircleShape2D" id="shape"]
+radius = 20.0
+
+[node name="Mantis" instance=ExtResource("1")]
+script = ExtResource("2")
+speed = 62.0
+spawn_time = 1.6
+turn_speed = 3.0
+radius = 20.0
+
+[node name="Shape" parent="." index="0"]
+shape = SubResource("shape")
+
+[node name="Sprite" parent="." index="1"]
+visible = false

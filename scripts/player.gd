@@ -57,7 +57,7 @@ var chain := 0
 var _dart_direction := Vector2.ZERO
 var _dart_left := 0.0
 var _dart_bounces := 0
-var _blocked_by: Array[Enemy] = []
+var _already_hit: Array[Enemy] = []
 var _aim_hold_left := 0.0
 var _slipstream_left := 0.0
 var _chain_left := 0.0
@@ -191,13 +191,18 @@ func _update_trail(delta: float) -> void:
 	_trail = _trail.filter(func(segment: Array) -> bool: return segment[2] > 0.0)
 	for segment in _trail:
 		for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
-			if _touches(enemy, segment[0], segment[1]) and enemy.take_dart(segment[0]) == Enemy.Hit.KILLED:
-				_on_kill()
+			if not _touches(enemy, segment[0], segment[1]):
+				continue
+			match enemy.take_dart(segment[0]):
+				Enemy.Hit.KILLED:
+					_on_kill()
+				Enemy.Hit.WOUNDED:
+					_on_wound()
 
 
 func _touches(enemy: Enemy, from: Vector2, to: Vector2) -> bool:
 	var closest := Geometry2D.get_closest_point_to_segment(enemy.global_position, from, to)
-	return closest.distance_to(enemy.global_position) <= RADIUS + Enemy.RADIUS
+	return closest.distance_to(enemy.global_position) <= RADIUS + enemy.radius
 
 
 func _start_dart() -> void:
@@ -210,7 +215,7 @@ func _start_dart() -> void:
 			global_position, aim, targets, assist_range, deg_to_rad(assist_degrees))
 	_dart_left = dart_time + needle_time * stacks(Upgrades.LONG_NEEDLE)
 	_dart_bounces = 0
-	_blocked_by.clear()
+	_already_hit.clear()
 	_buffer_left = 0.0
 	_overreaching = charges == 0
 	if _overreaching:
@@ -269,19 +274,34 @@ func _update_aim(delta: float) -> void:
 ## Returns true if a shield deflected the dart.
 func _hit_enemies_between(from: Vector2, to: Vector2) -> bool:
 	for enemy: Enemy in get_tree().get_nodes_in_group("enemies"):
-		if enemy in _blocked_by or not _touches(enemy, from, to):
+		if enemy in _already_hit or not _touches(enemy, from, to):
 			continue
 		match enemy.take_dart(from):
 			Enemy.Hit.KILLED:
 				_on_kill()
+			Enemy.Hit.WOUNDED:
+				_already_hit.append(enemy)
+				_on_wound()
 			Enemy.Hit.BLOCKED:
-				_blocked_by.append(enemy)
+				_already_hit.append(enemy)
 				Sfx.play(&"shield", 1.0, 0.03)
 				global_position = Geometry2D.get_closest_point_to_segment(enemy.global_position, from, to)
-				if _dart_direction.dot(enemy.facing) < 0.0:
-					_bounce(enemy.facing)
+				var normal := enemy.block_normal(from)
+				if _dart_direction.dot(normal) < 0.0:
+					_bounce(normal)
 				return true
 	return false
+
+
+## Hurting the boss refunds the dart, like a kill, but doesn't add to the chain.
+func _on_wound() -> void:
+	charges = maxi(charges, mini(charges + 1, max_charges))
+	Sfx.play(&"kill", 0.7)
+	Music.excite()
+	Feel.rumble(0.6, 0.9, 0.16)
+	Feel.shake(6.0)
+	Feel.hit_stop(0.08)
+	stats_changed.emit()
 
 
 func _on_kill() -> void:

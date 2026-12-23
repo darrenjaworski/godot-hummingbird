@@ -5,12 +5,14 @@ extends CharacterBody2D
 
 signal killed
 
-enum Hit { NONE, KILLED, BLOCKED }
+enum Hit { NONE, KILLED, BLOCKED, WOUNDED }
 
 const RADIUS := 9.0
 
 @export var speed := 70.0
 @export var spawn_time := 0.7
+## Size for darts and touching. Keep the collision shape in step.
+@export var radius := RADIUS
 @export var shielded := false
 ## Practice enemies in the tutorial can touch the player without hurting.
 @export var harmless := false
@@ -42,7 +44,11 @@ func _physics_process(delta: float) -> void:
 		return
 	_move(delta)
 	_update_look()
-	if not harmless and global_position.distance_to(target.global_position) < RADIUS + Player.RADIUS:
+	# A killing blow during _move stands everyone down.
+	if target == null:
+		return
+	if not harmless and _touch_hurts() \
+			and global_position.distance_to(target.global_position) < radius + Player.RADIUS:
 		target.take_hit()
 
 
@@ -56,6 +62,16 @@ func _move(delta: float) -> void:
 		facing = wanted
 	velocity = global_position.direction_to(target.global_position) * speed
 	move_and_slide()
+
+
+## Whether bumping into it costs a flower right now.
+func _touch_hurts() -> bool:
+	return true
+
+
+## The direction a deflected dart bounces off.
+func block_normal(_from: Vector2) -> Vector2:
+	return facing
 
 
 ## Whether a dart coming from `from` would be deflected.
@@ -94,7 +110,7 @@ func _update_look() -> void:
 
 func _draw() -> void:
 	if _spawn_left > 0.0:
-		draw_arc(Vector2.ZERO, RADIUS + _spawn_left * 14.0, 0.0, TAU, 24, Color("ef476f", 0.6), 1.5)
+		draw_arc(Vector2.ZERO, radius + _spawn_left * 14.0, 0.0, TAU, 24, Color("ef476f", 0.6), 1.5)
 	if shielded:
 		var angle := facing.angle()
-		draw_arc(Vector2.ZERO, RADIUS + 3.0, angle - PI / 2, angle + PI / 2, 16, Color("8ecae6"), 3.0)
+		draw_arc(Vector2.ZERO, radius + 3.0, angle - PI / 2, angle + PI / 2, 16, Color("8ecae6"), 3.0)

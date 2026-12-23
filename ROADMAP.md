@@ -14,6 +14,9 @@ What's done, what's next and what's undecided. The rules and settled decisions a
 - [x] Waves, with an upgrade pick between them
 - [x] Moth, beetle and wasp
 - [x] Seven upgrades, including Nectar for healing
+- [x] The mantis on wave 6: beating it wins, with an endless mode after
+- [ ] Playtest and tune the mantis
+- [ ] Mantis art and sounds
 - [ ] Record a few real runs: wave reached, and what ended the run
 - [ ] Balance the later waves. After wave 3 they get more crowded but not more varied. Ideas: spawn faster, shift the mix towards beetles and wasps, shorten the wasp's warning.
 - [ ] Decide on healing: is Nectar enough, or should clearing a wave restore a flower?
@@ -40,7 +43,6 @@ What's done, what's next and what's undecided. The rules and settled decisions a
 
 ## Open questions
 
-- **Does a run ever end?** It's endless today. A boss around wave 10 would give players something to beat.
 - **Does anything carry over between runs?** Leaning no: keep every run fresh unless players want a reason to come back.
 
 ## Not planned
