@@ -326,6 +326,14 @@ func _test_save_and_title() -> void:
 	add_child(title)
 	await _frames(2)
 	_check(title.play_button.has_focus() and title.best.visible, "the title focuses Play and shows the best run")
+	var stops: Array[Control] = [title.play_button]
+	for i in 6:
+		await _button(JOY_BUTTON_DPAD_DOWN)
+		stops.append(get_viewport().gui_get_focus_owner())
+	var toggles: SettingsToggles = title.get_node("Menu/Settings")
+	_check(stops == ([title.play_button, title.how_button, toggles.sound, toggles.music,
+			toggles.rumble, toggles.shake, title.quit_button] as Array[Control]),
+			"pressing down visits every title item in order")
 	title.queue_free()
 
 

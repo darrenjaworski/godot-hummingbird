@@ -2,10 +2,10 @@ extends Control
 ## Title screen: play, tutorial, settings, best run and quit.
 
 @onready var bird: Bird = $Bird
-@onready var best: Label = $Menu/Best
+@onready var best: Label = $Best
 @onready var play_button: Button = $Menu/Play
-@onready var how_button: Button = $Menu/Bottom/HowToPlay
-@onready var quit_button: Button = $Menu/Bottom/Quit
+@onready var how_button: Button = $Menu/HowToPlay
+@onready var quit_button: Button = $Menu/Quit
 
 @onready var _bird_home := bird.position
 
