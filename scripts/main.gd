@@ -38,6 +38,7 @@ var _alive := 0
 @onready var wave_label: Label = $HUD/Wave
 @onready var score_label: Label = $HUD/Score
 @onready var hint: Label = $HUD/Hint
+@onready var tutorial: Tutorial = $HUD/Tutorial
 @onready var menu: Control = $HUD/Menu
 @onready var menu_title: Label = $HUD/Menu/Panel/Items/Title
 @onready var resume_button: Button = $HUD/Menu/Panel/Items/Resume
@@ -58,7 +59,13 @@ func _ready() -> void:
 	resume_button.pressed.connect(_close_menu)
 	restart_button.pressed.connect(_restart)
 	title_button.pressed.connect(_quit_to_title)
-	start_wave()
+	if Save.tutorial_done and not Save.replay_tutorial:
+		start_wave()
+	else:
+		hint.hide()
+		wave_label.text = "How to play"
+		tutorial.finished.connect(_on_tutorial_finished)
+		tutorial.start(player, enemies, ARENA)
 
 
 func _process(_delta: float) -> void:
@@ -68,6 +75,15 @@ func _process(_delta: float) -> void:
 			_close_menu()
 		else:
 			_open_menu("Paused")
+
+
+func _on_tutorial_finished() -> void:
+	Save.tutorial_done = true
+	Save.replay_tutorial = false
+	Save.save_file()
+	player.health = player.max_health
+	player.charges = player.max_charges
+	start_wave()
 
 
 func start_wave() -> void:
@@ -213,7 +229,8 @@ func _restart() -> void:
 
 
 func _update_hud() -> void:
-	wave_label.text = "Wave %d" % wave
+	if not tutorial.active:
+		wave_label.text = "Wave %d" % wave
 	score_label.text = str(score)
 	# The hint has done its job after the first dart.
 	if player.is_darting():

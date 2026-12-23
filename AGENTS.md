@@ -17,6 +17,7 @@ The smoke test drives the main scene with synthetic gamepad events. It can't jud
 - `scripts/autoload/sfx.gd`: plays sounds by name; set in-game volumes here
 - `scripts/autoload/music.gd`: two synced music layers; percussion follows kill chains. See `assets/SOUNDS.md`
 - `scripts/autoload/save.gd`: best run and settings in `user://save.cfg`. Tests must set `Save.path` first so they don't touch the real save
+- `scripts/tutorial.gd`: playable first-run lesson; replay it from "How to play" on the title screen
 - `scripts/title.gd`: title screen, the first scene
 - `scripts/settings_toggles.gd`: volume sliders and switches shared by the title and pause menu
 - `scripts/player.gd`: movement, dart, aim assist, health

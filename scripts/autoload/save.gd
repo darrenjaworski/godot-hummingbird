@@ -7,6 +7,9 @@ const REAL_PATH := "user://save.cfg"
 var path := REAL_PATH
 var best_score := 0
 var best_wave := 0
+var tutorial_done := false
+## Set by "How to play" to show the tutorial once more. Not saved.
+var replay_tutorial := false
 
 
 func _ready() -> void:
@@ -19,6 +22,7 @@ func load_file() -> void:
 	file.load(path)
 	best_score = file.get_value("best", "score", 0)
 	best_wave = file.get_value("best", "wave", 0)
+	tutorial_done = file.get_value("progress", "tutorial_done", false)
 	Sfx.level = file.get_value("settings", "sound_level", Sfx.DEFAULT_LEVEL)
 	Music.level = file.get_value("settings", "music_level", Sfx.DEFAULT_LEVEL)
 	Feel.rumble_enabled = file.get_value("settings", "rumble", true)
@@ -29,6 +33,7 @@ func save_file() -> void:
 	var file := ConfigFile.new()
 	file.set_value("best", "score", best_score)
 	file.set_value("best", "wave", best_wave)
+	file.set_value("progress", "tutorial_done", tutorial_done)
 	file.set_value("settings", "sound_level", Sfx.level)
 	file.set_value("settings", "music_level", Music.level)
 	file.set_value("settings", "rumble", Feel.rumble_enabled)

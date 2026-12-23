@@ -12,6 +12,8 @@ const RADIUS := 9.0
 @export var speed := 70.0
 @export var spawn_time := 0.7
 @export var shielded := false
+## Practice enemies in the tutorial can touch the player without hurting.
+@export var harmless := false
 @export var turn_speed := 1.6
 
 var target: Player
@@ -40,7 +42,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_move(delta)
 	_update_look()
-	if global_position.distance_to(target.global_position) < RADIUS + Player.RADIUS:
+	if not harmless and global_position.distance_to(target.global_position) < RADIUS + Player.RADIUS:
 		target.take_hit()
 
 

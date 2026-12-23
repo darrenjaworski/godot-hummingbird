@@ -47,14 +47,43 @@ func dart_pressed() -> bool:
 	return Input.is_action_just_pressed("dart")
 
 
+## Whether the player is actively aiming, not just holding an old direction.
+func is_aiming() -> bool:
+	if using_joypad:
+		return not get_aim(Vector2.ZERO).is_zero_approx()
+	return Input.get_last_mouse_velocity().length() > 20.0
+
+
+func skip_held() -> bool:
+	return Input.is_action_pressed("skip")
+
+
+func move_prompt() -> String:
+	return "Left stick" if using_joypad else "WASD"
+
+
+func aim_prompt() -> String:
+	return "Right stick" if using_joypad else "Mouse"
+
+
 func dart_prompt() -> String:
 	if not using_joypad:
 		return "Click"
+	return "R2" if _is_playstation() else "RT"
+
+
+func skip_prompt() -> String:
+	if not using_joypad:
+		return "Space"
+	return "Circle" if _is_playstation() else "B"
+
+
+func _is_playstation() -> bool:
 	var pad_name := Input.get_joy_name(joypad).to_lower()
 	for hint: String in ["ps4", "ps5", "dualsense", "dualshock", "playstation"]:
 		if hint in pad_name:
-			return "R2"
-	return "RT"
+			return true
+	return false
 
 
 func _use_device(is_joypad: bool, device: int) -> void:

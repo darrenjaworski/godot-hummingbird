@@ -1,10 +1,11 @@
 extends Control
-## Title screen: play, settings, best run and quit.
+## Title screen: play, tutorial, settings, best run and quit.
 
 @onready var bird: Bird = $Bird
 @onready var best: Label = $Menu/Best
 @onready var play_button: Button = $Menu/Play
-@onready var quit_button: Button = $Menu/Quit
+@onready var how_button: Button = $Menu/Bottom/HowToPlay
+@onready var quit_button: Button = $Menu/Bottom/Quit
 
 @onready var _bird_home := bird.position
 
@@ -15,6 +16,7 @@ func _ready() -> void:
 	best.text = "Best: wave %d, score %d" % [Save.best_wave, Save.best_score]
 	best.visible = Save.best_wave > 0
 	play_button.pressed.connect(_play)
+	how_button.pressed.connect(_show_tutorial)
 	quit_button.pressed.connect(get_tree().quit)
 	play_button.grab_focus()
 
@@ -22,6 +24,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	bird.position = _bird_home + Vector2(sin(_time * 0.9) * 7.0, sin(_time * 1.7) * 5.0)
+
+
+func _show_tutorial() -> void:
+	Save.replay_tutorial = true
+	_play()
 
 
 func _play() -> void:

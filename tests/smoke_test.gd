@@ -10,6 +10,7 @@ func _ready() -> void:
 	Save.path = "user://test_save.cfg"
 	DirAccess.remove_absolute(Save.path)
 	Save.load_file()
+	Save.tutorial_done = true
 	_main = load("res://scenes/main.tscn").instantiate()
 	add_child(_main)
 	_main.spawn_timer.stop()
@@ -98,6 +99,7 @@ func _ready() -> void:
 	_check(_main.menu.visible and _main.restart_button.has_focus(), "then restart is offered")
 	_check(is_equal_approx(Engine.time_scale, 1.0), "and time is back to normal")
 	await _test_save_and_title()
+	await _test_tutorial()
 
 	Music.stop()
 	# Let the last sound finish; quitting mid-sound logs a leak warning.
@@ -258,6 +260,49 @@ func _test_sound(player: Player) -> void:
 	_main._close_menu()
 
 
+func _test_tutorial() -> void:
+	_main.free()
+	Save.tutorial_done = false
+	_main = load("res://scenes/main.tscn").instantiate()
+	add_child(_main)
+	var lesson: Tutorial = _main.tutorial
+	var player: Player = _main.player
+	_check(lesson.active and _main.wave == 0 and _main.spawn_timer.is_stopped(), "a first run starts with the tutorial")
+
+	_axis(JOY_AXIS_LEFT_X, 1.0)
+	await get_tree().create_timer(1.5).timeout
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	_check(lesson.step == Tutorial.Step.AIM, "moving finishes the first step")
+	_axis(JOY_AXIS_RIGHT_X, -1.0)
+	await get_tree().create_timer(1.3).timeout
+	_axis(JOY_AXIS_RIGHT_X, 0.0)
+	_check(lesson.step == Tutorial.Step.DART, "aiming finishes the second")
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await get_tree().create_timer(0.9).timeout
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	_check(lesson.step == Tutorial.Step.KILL and _main.enemies.get_child_count() == 1, "darting brings a practice moth")
+	var moth: Enemy = _main.enemies.get_child(0)
+	moth.spawn_time = 0.0
+	moth._spawn_left = 0.0
+	moth.position = player.position
+	await _frames(5)
+	_check(player.health == player.max_health, "practice enemies don't hurt")
+	moth.take_dart(moth.position)
+	await get_tree().create_timer(0.9).timeout
+	_check(lesson.step == Tutorial.Step.REFUND and _main.score == 0, "killing it moves on without scoring")
+
+	_button_down(JOY_BUTTON_B, true)
+	await get_tree().create_timer(0.3).timeout
+	_button_down(JOY_BUTTON_B, false)
+	await get_tree().create_timer(0.8).timeout
+	_check(lesson.active, "a short press doesn't skip")
+	_button_down(JOY_BUTTON_B, true)
+	await get_tree().create_timer(1.0).timeout
+	_button_down(JOY_BUTTON_B, false)
+	_check(not lesson.active and Save.tutorial_done and _main.wave == 1, "holding the button skips to wave 1")
+	DirAccess.remove_absolute(Save.path)
+
+
 func _test_save_and_title() -> void:
 	_check(Save.best_score == _main.score and Save.best_score > 0, "death records the best run")
 	_check(not Save.record_run(0, 1), "a worse run is not a new best")
@@ -303,8 +348,12 @@ func _axis(axis: JoyAxis, value: float) -> void:
 
 func _button(button: JoyButton) -> void:
 	for pressed: bool in [true, false]:
-		var event := InputEventJoypadButton.new()
-		event.button_index = button
-		event.pressed = pressed
-		Input.parse_input_event(event)
+		_button_down(button, pressed)
 		await _frames(1)
+
+
+func _button_down(button: JoyButton, pressed: bool) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	Input.parse_input_event(event)
