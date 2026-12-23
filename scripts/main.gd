@@ -216,6 +216,11 @@ func _quit_to_title() -> void:
 	get_tree().change_scene_to_file("res://scenes/title.tscn")
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_record_unfinished_run()
+
+
 ## Leaving mid-run still counts towards the best run.
 func _record_unfinished_run() -> void:
 	if not game_over:

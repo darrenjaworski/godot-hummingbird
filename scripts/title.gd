@@ -17,7 +17,7 @@ func _ready() -> void:
 	best.visible = Save.best_wave > 0
 	play_button.pressed.connect(_play)
 	how_button.pressed.connect(_show_tutorial)
-	quit_button.pressed.connect(get_tree().quit)
+	quit_button.pressed.connect(Music.quit_game)
 	play_button.grab_focus()
 
 

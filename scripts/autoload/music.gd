@@ -28,6 +28,7 @@ var _mix := AudioStreamSynchronized.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	_mix.stream_count = LAYERS.size()
 	for i in LAYERS.size():
 		var layer: AudioStreamOggVorbis = load(LAYERS[i])
@@ -40,6 +41,20 @@ func _ready() -> void:
 	add_child(_player)
 	_player.play()
 	_player.stream_paused = level == 0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+
+## Every way out goes through here. Audio still playing when the engine shuts
+## down is reported as leaked, so stop it and give the mixer time to let go.
+func quit_game() -> void:
+	stop()
+	Sfx.stop()
+	await get_tree().create_timer(0.15, true, false, true).timeout
+	get_tree().quit()
 
 
 func _process(delta: float) -> void:
