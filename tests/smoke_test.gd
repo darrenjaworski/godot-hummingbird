@@ -102,6 +102,7 @@ func _ready() -> void:
 	await _test_tutorial()
 
 	Music.stop()
+	Sfx.stop()
 	# Let the last sound finish; quitting mid-sound logs a leak warning.
 	await get_tree().create_timer(0.6).timeout
 	print("ALL TESTS PASSED" if _failures == 0 else "%d FAILED" % _failures)
@@ -246,9 +247,10 @@ func _test_sound(player: Player) -> void:
 	await get_tree().create_timer(0.4).timeout
 	_main.settings.sound.value = 0
 	Sfx.play(&"kill")
-	_check(Sfx.active_voices() == 0, "sound level 0 is silent")
+	_check(Sfx.active_voices() == 0 and not Sfx.ambience_playing(), "sound level 0 is silent, ambience included")
 	_main.settings.sound.value = 3
 	_check(Sfx.level == 3 and Sfx.active_voices() == 1, "changing the sound level plays a sample")
+	_check(Sfx.ambience_playing(), "and brings the ambience back")
 	_main.settings.music.value = 0
 	_check(not Music.is_playing(), "music level 0 stops the music")
 	_main.settings.music.value = 6

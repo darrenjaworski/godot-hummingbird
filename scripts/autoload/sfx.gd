@@ -1,5 +1,5 @@
 extends Node
-## Plays sound effects by name. The mix lives here: every file is leveled to the
+## Plays the night garden ambience and sound effects by name. The mix lives here: every file is leveled to the
 ## same peak, and VOLUMES sets how loud each one is in the game.
 
 const VOLUMES := {
@@ -14,6 +14,7 @@ const VOLUMES := {
 	&"wave_clear": -9.0,
 	&"upgrade": -9.0,
 }
+const AMBIENCE_VOLUME := -20.0
 ## Semitones above the first kill. A pentatonic scale, so any chain sounds in tune.
 const CHAIN_STEPS := [0, 2, 4, 7, 9, 12, 14, 16, 19]
 const VOICES := 12
@@ -22,11 +23,15 @@ const MAX_LEVEL := 10
 const DEFAULT_LEVEL := 8
 
 ## The player's volume setting, from 0 (off) to MAX_LEVEL.
-var level := DEFAULT_LEVEL
+var level := DEFAULT_LEVEL:
+	set(value):
+		level = value
+		_update_ambience()
 
 var _streams := {}
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
+var _ambience := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
@@ -37,6 +42,12 @@ func _ready() -> void:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		_voices.append(voice)
+	var garden: AudioStreamOggVorbis = load("res://assets/sfx/night_garden.ogg")
+	garden.loop = true
+	_ambience.stream = garden
+	add_child(_ambience)
+	_ambience.play()
+	_update_ambience()
 
 
 ## `vary` shifts the pitch randomly by up to that fraction, so repeats don't grate.
@@ -49,6 +60,22 @@ func play(id: StringName, pitch := 1.0, vary := 0.0) -> void:
 	voice.volume_db = VOLUMES[id] + level_db(level)
 	voice.pitch_scale = pitch * randf_range(1.0 - vary, 1.0 + vary)
 	voice.play()
+
+
+func ambience_playing() -> bool:
+	return _ambience.playing and not _ambience.stream_paused
+
+
+func _update_ambience() -> void:
+	_ambience.stream_paused = level == 0
+	if level > 0:
+		_ambience.volume_db = AMBIENCE_VOLUME + level_db(level)
+
+
+func stop() -> void:
+	_ambience.stop()
+	for voice in _voices:
+		voice.stop()
 
 
 func active_voices() -> int:

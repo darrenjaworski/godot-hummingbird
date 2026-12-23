@@ -27,7 +27,8 @@ What's done, what's next and what's undecided. The rules and settled decisions a
 - [x] Playable tutorial with hold-to-skip
 - [x] Mac build
 - [ ] Linux build, tested on a Steam Deck
-- [ ] Night garden ambience. Waiting on ElevenLabs; see `assets/SOUNDS.md`.
+- [x] Night garden ambience
+- [ ] Choose between the coded and ElevenLabs takes of `dart`, `bounce`, `shield` and `hurt`; see `assets/SOUNDS.md`
 - [ ] Optional: a Logic Pro version of the music, from the MIDI files in `assets/raw/music/`
 
 ## 4. Release: not started
