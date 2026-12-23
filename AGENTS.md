@@ -29,7 +29,7 @@ The smoke test covers the whole game and the boss test covers the mantis fight. 
 - `scripts/hud_icons.gd`: health flowers and dart feathers, drawn in code
 - `scripts/enemy.gd`: moth and shielded beetle, and the base for other enemies (override `_move` and `_is_guarded`)
 - `scripts/wasp.gd`: the charging wasp
-- `scripts/mantis.gd`: the boss, drawn in code until it has art. `scripts/boss_bar.gd` shows its health
+- `scripts/mantis.gd`: the boss. Its body is a sprite; the wing cases and claws are drawn in code. `scripts/boss_bar.gd` shows its health
 - `scripts/upgrades.gd`: upgrade names and text; their effects are in `player.gd`
 - `scripts/main.gd`: waves, upgrade picker, score, HUD, menus
 

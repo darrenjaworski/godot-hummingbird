@@ -11,6 +11,9 @@ const VOLUMES := {
 	&"hurt": -4.0,
 	&"death": -5.0,
 	&"wasp": -12.0,
+	&"mantis_hiss": -13.0,
+	&"mantis_slash": -7.0,
+	&"mantis_crunch": -4.0,
 	&"wave_clear": -9.0,
 	&"upgrade": -9.0,
 }

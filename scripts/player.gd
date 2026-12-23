@@ -296,7 +296,7 @@ func _hit_enemies_between(from: Vector2, to: Vector2) -> bool:
 ## Hurting the boss refunds the dart, like a kill, but doesn't add to the chain.
 func _on_wound() -> void:
 	charges = maxi(charges, mini(charges + 1, max_charges))
-	Sfx.play(&"kill", 0.7)
+	Sfx.play(&"mantis_crunch", 1.0, 0.05)
 	Music.excite()
 	Feel.rumble(0.6, 0.9, 0.16)
 	Feel.shake(6.0)

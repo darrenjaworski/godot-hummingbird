@@ -3,7 +3,7 @@ extends Enemy
 ## The boss. Armored all round while it stalks and sweeps its claws in a wide,
 ## shown arc. After sweeping it rests with its back open: only then, and only
 ## from behind, does a dart hurt it. Below half health it sweeps twice.
-## Drawn in code until it has art.
+## The body is a sprite; the wing cases and claws are drawn in code.
 
 signal wounded
 
@@ -69,7 +69,7 @@ func _move(delta: float) -> void:
 			if _state_left <= 0.0:
 				_enter(State.SWEEP, sweep_time)
 				_claw_angle = -sweep_arc * _sweep_side
-				Sfx.play(&"dart", 0.55)
+				Sfx.play(&"mantis_slash", 1.0, 0.05)
 		State.SWEEP:
 			_sweep()
 			if _state_left <= 0.0:
@@ -93,7 +93,8 @@ func _turn(delta: float) -> void:
 
 func _aim(seconds: float) -> void:
 	_enter(State.AIM, seconds)
-	Sfx.play(&"wasp", 0.6)
+	# A shorter wind-up plays the hiss faster, so it still peaks at the sweep.
+	Sfx.play(&"mantis_hiss", aim_time / seconds)
 
 
 ## Moves the claws and hits the player if they were in the slice just crossed.
@@ -146,6 +147,13 @@ func take_dart(from: Vector2) -> Hit:
 	return Hit.WOUNDED
 
 
+## The body is a sprite behind this node, so the wing cases and claws draw over it.
+func _update_look() -> void:
+	super()
+	var bright := 2.5 if _hurt_left > hurt_time * 0.5 else 1.0
+	sprite.modulate = Color(bright, bright, bright, sprite.modulate.a)
+
+
 func _draw() -> void:
 	super()
 	var angle := facing.angle()
@@ -155,51 +163,62 @@ func _draw() -> void:
 	elif target != null and state == State.SWEEP:
 		_draw_slice(angle - sweep_arc * _sweep_side, angle + _claw_angle, Color(CLAW, 0.45))
 
-	var open := state == State.OPEN
 	var alpha := 0.35 if is_spawning() else 1.0
-	var flash := _hurt_left > 0.0
-	draw_set_transform(Vector2.ZERO, angle)
-	# Abdomen, then the wing cases: shut over it, or spread to show the weak spot.
-	_draw_oval(Vector2(-16, 0), Vector2(20, 10), Color(Color.WHITE if flash else BODY, alpha))
-	if open:
-		_draw_oval(Vector2(-17, 0), Vector2(13, 6), Color(WEAK_SPOT, alpha * (0.7 + 0.3 * sin(_state_left * 14.0))))
+	if state == State.OPEN:
+		draw_set_transform(Vector2.ZERO, angle)
+		_draw_oval(Vector2(-20, 0), Vector2(24, 13), Color(WEAK_SPOT, 0.2 + 0.2 * sin(_state_left * 14.0)))
 	for side: float in [-1.0, 1.0]:
-		draw_set_transform(Vector2(-4, 5 * side), angle + (0.95 * side if open else 0.0) * -1.0)
-		_draw_oval(Vector2(-15, 1.5 * side), Vector2(18, 6), Color(SHELL, alpha))
+		_draw_wing_case(side, angle, alpha)
 	draw_set_transform(Vector2.ZERO, angle)
-	_draw_oval(Vector2(6, 0), Vector2(12, 7), Color(BODY, alpha))
-	draw_colored_polygon(PackedVector2Array([Vector2(16, -9), Vector2(27, 0), Vector2(16, 9)]),
-			Color(BODY.lightened(0.2), alpha))
-	draw_circle(Vector2(17, -7), 3.0, Color(WARNING, alpha))
-	draw_circle(Vector2(17, 7), 3.0, Color(WARNING, alpha))
 	for side: float in [-1.0, 1.0]:
 		_draw_claw(side, alpha)
 	draw_set_transform(Vector2.ZERO)
 
 
+## Shut over the golden abdomen, or swung out to show it.
+func _draw_wing_case(side: float, angle: float, alpha: float) -> void:
+	var swing := -1.05 * side if state == State.OPEN else 0.0
+	draw_set_transform(Vector2(4, 4 * side).rotated(angle), angle + swing)
+	_draw_oval(Vector2(-24, 2.0 * side), Vector2(27, 9), Color(SHELL, alpha))
+	_draw_oval(Vector2(-21, 2.5 * side), Vector2(19, 4), Color(BODY.darkened(0.15), alpha))
+
+
 ## Claws are folded, drawn back before a sweep, stretched during it, limp after.
 func _draw_claw(side: float, alpha: float) -> void:
-	var elbow := Vector2(20, 17 * side)
-	var tip := Vector2(34, 7 * side)
+	var elbow := Vector2(27, 21 * side)
+	var tip := Vector2(48, 9 * side)
 	match state:
 		State.AIM:
-			elbow = Vector2(8, 24 * side)
-			tip = Vector2(24, 33 * side)
+			elbow = Vector2(8, 30 * side)
+			tip = Vector2(32, 44 * side)
 		State.SWEEP:
 			tip = Vector2.from_angle(_claw_angle + 0.12 * side) * reach
-			elbow = tip * 0.45
+			elbow = tip * 0.42
 		State.OPEN:
-			elbow = Vector2(22, 20 * side)
-			tip = Vector2(40, 24 * side)
-	draw_polyline(PackedVector2Array([Vector2(8, 6 * side), elbow, tip]), Color(CLAW, alpha), 4.0, true)
+			elbow = Vector2(26, 26 * side)
+			tip = Vector2(50, 34 * side)
+	draw_line(Vector2(12, 7 * side), elbow, Color(BODY, alpha), 6.0, true)
+	draw_circle(elbow, 4.0, Color(BODY, alpha))
+	# A tapering blade with teeth along its inner edge.
+	var along := elbow.direction_to(tip)
+	var out := along.orthogonal() * (-side if state != State.SWEEP else -_sweep_side)
+	var length := elbow.distance_to(tip)
+	draw_colored_polygon(PackedVector2Array([elbow - out * 3.0, elbow + out * 3.0, tip]), Color(CLAW, alpha))
+	for i in 3:
+		var base := elbow + along * length * (0.2 + 0.2 * i)
+		draw_colored_polygon(PackedVector2Array([
+				base, base + along * 5.0, base + along * 4.0 - out * (6.0 - i)]), Color(CLAW, alpha))
 
 
+## The slice starts outside the body, where touching it already hurts.
 func _draw_slice(from: float, to: float, color: Color) -> void:
 	if absf(to - from) < 0.02:
 		return
-	var points := PackedVector2Array([Vector2.ZERO])
+	var points := PackedVector2Array()
 	for i in 25:
 		points.append(Vector2.from_angle(lerpf(from, to, i / 24.0)) * reach)
+	for i in 25:
+		points.append(Vector2.from_angle(lerpf(to, from, i / 24.0)) * radius)
 	draw_colored_polygon(points, color)
 
 
