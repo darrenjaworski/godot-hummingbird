@@ -8,6 +8,7 @@ const WING_LENGTH := 19.0
 const FLAPS_PER_SECOND := 11.0
 
 var darting := false
+var dead := false
 
 var _time := 0.0
 
@@ -17,7 +18,26 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Tumbles and fades out. The returned tween finishes when the bird is gone.
+func die(seconds: float) -> Tween:
+	dead = true
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "rotation", rotation + TAU * 1.75, seconds) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Shrinking reads as falling away from the camera.
+	tween.tween_property(self, "scale", scale * 0.55, seconds) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(self, "modulate", Color(0.55, 0.6, 0.75, 1.0), seconds * 0.6)
+	tween.tween_property(self, "modulate:a", 0.0, seconds * 0.4).set_delay(seconds * 0.6)
+	return tween
+
+
 func _draw() -> void:
+	if dead:
+		# Limp wings, slightly uneven.
+		_draw_wing(-1.0, 0.95, 1.0)
+		_draw_wing(1.0, 0.5, 1.0)
+		return
 	# Darting tucks the wings back; otherwise they beat, with a faint blur behind.
 	var beat := 0.5 + 0.5 * sin(_time * TAU * FLAPS_PER_SECOND)
 	for side: float in [-1.0, 1.0]:

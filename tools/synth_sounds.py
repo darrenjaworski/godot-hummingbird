@@ -110,6 +110,13 @@ def wasp():
             for i, v in enumerate(buzz)]
 
 
+def death():
+    notes = [1046.5, 880.0, 783.99, 659.26, 523.25]
+    fall = [(0.16 * i + 0.02 * i * i, 0.8 - 0.08 * i, bell(f, 0.9, 5)) for i, f in enumerate(notes)]
+    flutter = noise(0.7, lambda t: 2400 - 2300 * t, lambda t: math.exp(-t * 4) * (0.6 + 0.4 * math.sin(TAU * (22 - 14 * t) * t)))
+    return mix((0, 0.5, hurt()), (0.02, 0.7, flutter), *fall)
+
+
 def wave_clear():
     notes = [523.25, 659.26, 783.99, 1046.5]
     return mix(*[(0.09 * i, 0.8, bell(f, 0.75, 6)) for i, f in enumerate(notes)])
@@ -120,7 +127,7 @@ def upgrade():
     return mix(*[(0.05 * i, 0.7, bell(f, 0.5, 9)) for i, f in enumerate(notes)])
 
 
-RECIPES = {f.__name__: f for f in (dart, bounce, recharge, kill, shield, hurt, wasp, wave_clear, upgrade)}
+RECIPES = {f.__name__: f for f in (dart, bounce, recharge, kill, shield, hurt, death, wasp, wave_clear, upgrade)}
 
 unknown = set(sys.argv[1:]) - RECIPES.keys()
 if unknown:

@@ -22,6 +22,7 @@ The smoke test drives the main scene with synthetic gamepad events. It can't jud
 - `scripts/player.gd`: movement, dart, aim assist, health
 - `scripts/bird.gd`: the player's look only; the hitbox is on `player.gd`
 - `assets/raw/`: generated originals, ignored by Godot. Cropped game versions go in `assets/sprites/`
+- `scripts/feather_burst.gd`: the feathers on death; the fall itself is `Bird.die()`
 - `scripts/hud_icons.gd`: health flowers and dart feathers, drawn in code
 - `scripts/enemy.gd`: moth and shielded beetle, and the base for other enemies (override `_move` and `_is_guarded`)
 - `scripts/wasp.gd`: the charging wasp

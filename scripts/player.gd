@@ -5,6 +5,8 @@ extends CharacterBody2D
 
 signal stats_changed
 signal died
+## Emitted when the death animation is over.
+signal death_finished
 
 const RADIUS := 8.0
 const MAX_BOUNCES := 4
@@ -44,6 +46,7 @@ const MAX_RICOCHETS := 3
 @export_group("Health")
 @export var max_health := 3
 @export var hurt_invulnerability := 1.0
+@export var death_time := 1.4
 
 var aim := Vector2.RIGHT
 var health := 0
@@ -74,6 +77,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if health <= 0:
+		return
 	_update_aim(delta)
 	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	_slipstream_left = maxf(_slipstream_left - delta, 0.0)
@@ -125,14 +130,33 @@ func take_hit() -> void:
 	if is_darting() or _invulnerable_left > 0.0 or health <= 0:
 		return
 	health -= 1
+	if health <= 0:
+		_die()
+		return
 	_invulnerable_left = hurt_invulnerability
 	Sfx.play(&"hurt")
 	Feel.rumble(0.6, 1.0, 0.25)
 	Feel.shake(8.0)
 	Feel.hit_stop(0.09)
 	stats_changed.emit()
-	if health <= 0:
-		died.emit()
+
+
+func _die() -> void:
+	velocity = Vector2.ZERO
+	_dart_left = 0.0
+	_trail.clear()
+	queue_redraw()
+	var burst := FeatherBurst.new()
+	burst.position = position
+	add_sibling(burst)
+	Sfx.play(&"death")
+	Music.calm()
+	Feel.rumble(0.8, 1.0, 0.5)
+	Feel.shake(10.0)
+	Feel.hit_stop(0.18)
+	stats_changed.emit()
+	died.emit()
+	bird.die(death_time).finished.connect(death_finished.emit)
 
 
 ## Bends `direction` onto the target closest to it in angle, if one is within
@@ -303,6 +327,8 @@ func _update_bird() -> void:
 
 
 func _draw() -> void:
+	if health <= 0:
+		return
 	for segment in _trail:
 		draw_line(segment[0] - global_position, segment[1] - global_position,
 				Color("ffd166", 0.5 * minf(segment[2] / afterimage_time, 1.0)), RADIUS * 1.4)

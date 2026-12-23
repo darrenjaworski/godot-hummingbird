@@ -61,6 +61,12 @@ func _is_guarded(from: Vector2) -> bool:
 	return shielded and (from - global_position).dot(facing) > 0.0
 
 
+## Stops where it is once there is no one left to chase.
+func stand_down() -> void:
+	target = null
+	queue_redraw()
+
+
 func is_spawning() -> bool:
 	return _spawn_left > 0.0
 

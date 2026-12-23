@@ -88,7 +88,15 @@ func _ready() -> void:
 
 	player.health = 1
 	player.take_hit()
-	_check(_main.game_over and _main.restart_button.has_focus(), "death offers restart")
+	_check(_main.game_over and player.bird.dead and not _main.menu.visible, "death plays out before the menu")
+	var fell_at := player.position
+	_axis(JOY_AXIS_LEFT_X, 1.0)
+	await _button(JOY_BUTTON_START)
+	_check(player.position == fell_at and not _main.menu.visible, "a dead bird ignores the controls")
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	await get_tree().create_timer(player.death_time + 0.4).timeout
+	_check(_main.menu.visible and _main.restart_button.has_focus(), "then restart is offered")
+	_check(is_equal_approx(Engine.time_scale, 1.0), "and time is back to normal")
 	await _test_save_and_title()
 
 	Music.stop()

@@ -61,6 +61,8 @@ func _enter(next: State, seconds: float) -> void:
 
 func _draw() -> void:
 	super()
+	if target == null:
+		return
 	if state == State.AIM:
 		var locked := _state_left <= lock_time
 		draw_line(facing * 14.0, facing * charge_speed * charge_time,

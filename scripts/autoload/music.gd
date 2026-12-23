@@ -57,6 +57,10 @@ func excite() -> void:
 	_hold_left = HOLD
 
 
+func calm() -> void:
+	_hold_left = 0.0
+
+
 func is_playing() -> bool:
 	return _player.playing and not _player.stream_paused
 

@@ -50,8 +50,9 @@ func _ready() -> void:
 	icons.player = player
 	player.stats_changed.connect(_update_hud)
 	player.died.connect(_on_player_died)
+	player.death_finished.connect(_show_game_over)
 	Controls.device_changed.connect(_update_hud)
-	Controls.joypad_lost.connect(_open_menu.bind("Controller disconnected"))
+	Controls.joypad_lost.connect(_on_joypad_lost)
 	spawn_timer.timeout.connect(spawn_enemy)
 	clear_timer.timeout.connect(_open_picker)
 	resume_button.pressed.connect(_close_menu)
@@ -162,13 +163,24 @@ func _sync_overlays() -> void:
 
 func _on_player_died() -> void:
 	game_over = true
+	spawn_timer.stop()
+	for enemy: Enemy in enemies.get_children():
+		enemy.stand_down()
+
+
+func _show_game_over() -> void:
 	var is_best := Save.record_run(score, wave)
 	var note := "New best!" if is_best else "Best score: %d" % Save.best_score
 	_open_menu("Wave %d, score %d\n%s" % [wave, score, note])
 
 
+func _on_joypad_lost() -> void:
+	# The game over menu is already on its way after a death.
+	if not game_over:
+		_open_menu("Controller disconnected")
+
+
 func _open_menu(title: String) -> void:
-	# A disconnect after death must not replace the game over screen.
 	if menu.visible:
 		return
 	menu_title.text = title

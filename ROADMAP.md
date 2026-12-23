@@ -23,6 +23,7 @@ What's done, what's next and what's undecided. The rules and settled decisions a
 - [x] Hummingbird, enemy and garden art
 - [x] Sound effects, and music with percussion that follows kill chains
 - [x] Title screen, best run, saved settings and volume sliders
+- [x] Death animation
 - [x] Mac build
 - [ ] Linux build, tested on a Steam Deck
 - [ ] Night garden ambience. Waiting on ElevenLabs; see `assets/SOUNDS.md`.
