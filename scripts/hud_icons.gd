@@ -17,6 +17,16 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+## Where the health flowers are on screen, for the tutorial to point at.
+func health_rect() -> Rect2:
+	return Rect2(global_position, Vector2(SPACING * player.max_health, size.y))
+
+
+func darts_rect() -> Rect2:
+	var start := SPACING * player.max_health + GAP
+	return Rect2(global_position + Vector2(start, 0.0), Vector2(SPACING * 0.8 * player.max_charges + 2.0, size.y))
+
+
 func _draw() -> void:
 	if player == null:
 		return

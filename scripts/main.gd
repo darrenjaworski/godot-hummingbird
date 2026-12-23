@@ -82,7 +82,7 @@ func _ready() -> void:
 		hint.hide()
 		wave_label.text = "How to play"
 		tutorial.finished.connect(_on_tutorial_finished)
-		tutorial.start(player, enemies, ARENA)
+		tutorial.start(player, enemies, ARENA, icons)
 
 
 func _process(_delta: float) -> void:

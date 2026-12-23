@@ -282,7 +282,9 @@ func _test_tutorial() -> void:
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	await get_tree().create_timer(0.9).timeout
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
-	_check(lesson.step == Tutorial.Step.KILL and _main.enemies.get_child_count() == 1, "darting brings a practice moth")
+	_check(lesson.step == Tutorial.Step.FEATHERS, "darting leads to what the feathers mean")
+	await get_tree().create_timer(Tutorial.READ_SECONDS + 0.5).timeout
+	_check(lesson.step == Tutorial.Step.KILL and _main.enemies.get_child_count() == 1, "then brings a practice moth")
 	var moth: Enemy = _main.enemies.get_child(0)
 	moth.spawn_time = 0.0
 	moth._spawn_left = 0.0
@@ -292,6 +294,8 @@ func _test_tutorial() -> void:
 	moth.take_dart(moth.position)
 	await get_tree().create_timer(0.9).timeout
 	_check(lesson.step == Tutorial.Step.REFUND and _main.score == 0, "killing it moves on without scoring")
+	await get_tree().create_timer(Tutorial.READ_SECONDS + 0.5).timeout
+	_check(lesson.step == Tutorial.Step.HEALTH, "then the flowers are explained")
 
 	_button_down(JOY_BUTTON_B, true)
 	await get_tree().create_timer(0.3).timeout

@@ -5,7 +5,10 @@ extends Control
 
 signal finished
 
-enum Step { MOVE, AIM, DART, KILL, REFUND, BEETLE, WASP, READY }
+enum Step { MOVE, AIM, DART, FEATHERS, KILL, REFUND, HEALTH, BEETLE, WASP, READY }
+
+## Steps that only need reading.
+const READING := [Step.FEATHERS, Step.REFUND, Step.HEALTH]
 
 const ENEMIES := {
 	Step.KILL: preload("res://scenes/enemy.tscn"),
@@ -28,6 +31,8 @@ var active := false
 var _player: Player
 var _enemies: Node2D
 var _arena: Rect2
+var _icons: Control
+var _time := 0.0
 var _progress := 0.0
 var _praise_left := 0.0
 var _skip_held := 0.0
@@ -36,7 +41,8 @@ var _skip_held := 0.0
 @onready var skip_label: Label = $Skip
 
 
-func start(player: Player, enemies: Node2D, arena: Rect2) -> void:
+func start(player: Player, enemies: Node2D, arena: Rect2, icons: Control) -> void:
+	_icons = icons
 	_player = player
 	_enemies = enemies
 	_arena = arena
@@ -48,6 +54,7 @@ func start(player: Player, enemies: Node2D, arena: Rect2) -> void:
 func _process(delta: float) -> void:
 	if not active:
 		return
+	_time += delta
 	_skip_held = _skip_held + delta if Controls.skip_held() else 0.0
 	queue_redraw()
 	if _skip_held >= SKIP_SECONDS:
@@ -65,7 +72,7 @@ func _process(delta: float) -> void:
 	elif _is_done(delta):
 		_praise_left = PRAISE_SECONDS
 		prompt.add_theme_color_override("font_color", DONE_COLOR)
-		if step != Step.REFUND and step != Step.READY:
+		if step not in READING and step != Step.READY:
 			Sfx.play(&"upgrade")
 
 
@@ -92,8 +99,12 @@ func _text() -> String:
 			return "%s to dart where you aim" % Controls.dart_prompt()
 		Step.KILL:
 			return "Nothing can hurt you while you dart.\nDart through the moth!"
+		Step.FEATHERS:
+			return "Feathers are your darts. Each dart uses one,\nand it grows back in about a second."
 		Step.REFUND:
-			return "Each dart uses a feather, shown top left.\nA kill gives it straight back."
+			return "A kill gives your feather straight back,\nso keep darting from one to the next!"
+		Step.HEALTH:
+			return "Flowers are your health. Every hit costs one.\nLose all three and the run is over."
 		Step.BEETLE:
 			return "Beetles are armored in front.\nDart in from behind."
 		Step.WASP:
@@ -112,7 +123,7 @@ func _is_done(delta: float) -> bool:
 			return _progress >= AIM_SECONDS
 		Step.DART:
 			return _player.is_darting()
-		Step.REFUND:
+		Step.FEATHERS, Step.REFUND, Step.HEALTH:
 			_progress += delta
 			return _progress >= READ_SECONDS
 		Step.READY:
@@ -140,11 +151,29 @@ func _finish() -> void:
 func _draw() -> void:
 	var box := prompt.get_rect().grow_individual(4.0, 5.0, 4.0, 5.0)
 	draw_style_box(_panel(), box)
+	if step == Step.FEATHERS or step == Step.REFUND:
+		_point_at(_icons.darts_rect(), box)
+	elif step == Step.HEALTH:
+		_point_at(_icons.health_rect(), box)
 	# The ring beside the skip label fills while the button is held.
 	var center := Vector2(skip_label.position.x - 12.0, skip_label.get_rect().get_center().y)
 	draw_arc(center, 6.0, 0.0, TAU, 24, Color(TEXT_COLOR, 0.3), 2.0, true)
 	if _skip_held > 0.0:
 		draw_arc(center, 6.0, -PI / 2, -PI / 2 + TAU * _skip_held / SKIP_SECONDS, 24, DONE_COLOR, 2.5, true)
+
+
+## A pulsing frame around part of the HUD, joined to the text about it.
+func _point_at(target: Rect2, box: Rect2) -> void:
+	var color := Color(DONE_COLOR, 0.65 + 0.35 * sin(_time * 6.0))
+	var frame := StyleBoxFlat.new()
+	frame.draw_center = false
+	frame.border_color = color
+	frame.set_border_width_all(2)
+	frame.set_corner_radius_all(6)
+	draw_style_box(frame, target)
+	var below := Vector2(target.get_center().x, target.end.y)
+	var turn := Vector2(below.x, box.get_center().y)
+	draw_polyline(PackedVector2Array([below, turn, Vector2(box.position.x, turn.y)]), color, 2.0)
 
 
 func _panel() -> StyleBoxFlat:
